@@ -33,7 +33,7 @@ import java.time.temporal.ChronoUnit
 /**
  * Initial page date is the earliest date you can view.
  */
-val INITIAL_PAGE_DATE: LocalDate = LocalDate.of(2024, 12, 1)
+val INITIAL_PAGE_DATE: LocalDate = LocalDate.of(2025, 1, 1)
 
 /**
  * Maximum page date is the latest date you can view.

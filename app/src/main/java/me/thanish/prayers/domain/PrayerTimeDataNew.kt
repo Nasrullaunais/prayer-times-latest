@@ -1,0 +1,135 @@
+package me.thanish.prayers.domain
+
+import android.content.Context
+import com.google.gson.Gson
+import com.google.gson.annotations.SerializedName
+import com.google.gson.reflect.TypeToken
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+
+/**
+ * Data class representing a single day's prayer times from the cleaned JSON format.
+ */
+data class DayPrayerTimes(
+    @SerializedName("date") val date: String,
+    @SerializedName("fajr") val fajr: String,
+    @SerializedName("sunrise") val sunrise: String,
+    @SerializedName("luhr") val luhr: String,
+    @SerializedName("asr") val asr: String,
+    @SerializedName("magrib") val magrib: String,
+    @SerializedName("isha") val isha: String
+)
+
+/**
+ * PrayerTimeDataNew contains data read from the prayer_times_clean.json file.
+ * This uses a simple array of 366 objects with 24-hour format times.
+ */
+internal class PrayerTimeDataNew(
+    private val data: List<DayPrayerTimes>
+) {
+    /**
+     * Parse a time string in 24-hour format "HH:MM" to LocalTime
+     */
+    private fun parseTime(timeString: String): LocalTime {
+        return LocalTime.parse(timeString)
+    }
+
+    /**
+     * Get the day-of-year index (0-based) for a given date
+     */
+    private fun getDayOfYearIndex(date: LocalDate): Int {
+        return date.dayOfYear - 1
+    }
+
+    /**
+     * Get prayer times for a specific date
+     */
+    private fun getDayPrayerTimes(date: LocalDate): DayPrayerTimes {
+        val index = getDayOfYearIndex(date)
+        if (index < 0 || index >= data.size) {
+            throw IllegalArgumentException("No data for date: $date (day of year: ${date.dayOfYear})")
+        }
+        return data[index]
+    }
+
+    /**
+     * getFajr returns the fajr prayer time as a LocalDateTime.
+     */
+    fun getFajr(date: LocalDate): LocalDateTime {
+        val dayData = getDayPrayerTimes(date)
+        return parseTime(dayData.fajr).atDate(date)
+    }
+
+    /**
+     * getShuruk returns the sunrise time as a LocalDateTime.
+     */
+    fun getShuruk(date: LocalDate): LocalDateTime {
+        val dayData = getDayPrayerTimes(date)
+        return parseTime(dayData.sunrise).atDate(date)
+    }
+
+    /**
+     * getDhohr returns the dhohr prayer time as a LocalDateTime.
+     */
+    fun getDhohr(date: LocalDate): LocalDateTime {
+        val dayData = getDayPrayerTimes(date)
+        return parseTime(dayData.luhr).atDate(date)
+    }
+
+    /**
+     * getAsr returns the asr prayer time as a LocalDateTime.
+     */
+    fun getAsr(date: LocalDate): LocalDateTime {
+        val dayData = getDayPrayerTimes(date)
+        return parseTime(dayData.asr).atDate(date)
+    }
+
+    /**
+     * getMaghrib returns the maghrib prayer time as a LocalDateTime.
+     */
+    fun getMaghrib(date: LocalDate): LocalDateTime {
+        val dayData = getDayPrayerTimes(date)
+        return parseTime(dayData.magrib).atDate(date)
+    }
+
+    /**
+     * getIsha returns the isha prayer time as a LocalDateTime.
+     */
+    fun getIsha(date: LocalDate): LocalDateTime {
+        val dayData = getDayPrayerTimes(date)
+        return parseTime(dayData.isha).atDate(date)
+    }
+
+    /**
+     * ✄ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+     */
+
+    companion object {
+        /**
+         * current keeps the prayer times in memory for faster access.
+         */
+        private var current: PrayerTimeDataNew? = null
+
+        /**
+         * get returns the prayer time data, loading it from assets if needed
+         */
+        fun get(context: Context): PrayerTimeDataNew {
+            if (current == null) {
+                current = PrayerTimeDataNew(readAssetFile(context))
+            }
+            return current as PrayerTimeDataNew
+        }
+
+        /**
+         * readAssetFile reads the prayer_times_clean.json file from the assets directory
+         */
+        private fun readAssetFile(context: Context): List<DayPrayerTimes> {
+            val path = "values/prayer_times_clean.json"
+            val text = context.assets.open(path).bufferedReader().use { it.readText() }
+            val type = object : TypeToken<List<DayPrayerTimes>>() {}.type
+            return Gson().fromJson(text, type)
+        }
+    }
+}
+

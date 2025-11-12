@@ -1,67 +1,58 @@
 package me.thanish.prayers.domain
 
 import android.content.Context
-import com.google.gson.Gson
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.LocalTime
 
 /**
  * PrayerTimeData contains data read from asset json files.
+ * Now uses the new prayer_times_updated.json format with human-readable times.
  */
 internal class PrayerTimeData(
     val method: PrayerTimeMethod,
     val city: PrayerTimeCity,
-    private val data: Array<Array<Array<Int>>>
+    private val dataSource: PrayerTimeDataNew
 ) {
     /**
      * getFajr returns the fajr prayer time as a LocalDateTime.
      */
     fun getFajr(date: LocalDate): LocalDateTime {
-        return getPrayerTime(date, INDEX_FAJR)
+        return dataSource.getFajr(date)
     }
 
     /**
      * getShuruk returns the shuruk prayer time as a LocalDateTime.
      */
     fun getShuruk(date: LocalDate): LocalDateTime {
-        return getPrayerTime(date, INDEX_SHURUK)
+        return dataSource.getShuruk(date)
     }
 
     /**
      * getDhohr returns the dhohr prayer time as a LocalDateTime.
      */
     fun getDhohr(date: LocalDate): LocalDateTime {
-        return getPrayerTime(date, INDEX_DHOHR)
+        return dataSource.getDhohr(date)
     }
 
     /**
      * getAsr returns the asr prayer time as a LocalDateTime.
      */
     fun getAsr(date: LocalDate): LocalDateTime {
-        return getPrayerTime(date, INDEX_ASR_SHAFI)
+        return dataSource.getAsr(date)
     }
 
     /**
      * getMaghrib returns the maghrib prayer time as a LocalDateTime.
      */
     fun getMaghrib(date: LocalDate): LocalDateTime {
-        return getPrayerTime(date, INDEX_MAGHRIB)
+        return dataSource.getMaghrib(date)
     }
 
     /**
      * getIsha returns the isha prayer time as a LocalDateTime.
      */
     fun getIsha(date: LocalDate): LocalDateTime {
-        return getPrayerTime(date, INDEX_ISHA)
-    }
-
-    /**
-     * getPrayerTime returns the prayer time for the given date and index.
-     */
-    private fun getPrayerTime(date: LocalDate, index: Int): LocalDateTime {
-        val minutes = data[date.monthValue - 1][date.dayOfMonth - 1][index]
-        return LocalTime.of(minutes / 60, minutes % 60).atDate(date)
+        return dataSource.getIsha(date)
     }
 
     /**
@@ -69,40 +60,22 @@ internal class PrayerTimeData(
      */
 
     companion object {
-        private const val INDEX_FAJR: Int = 0
-        private const val INDEX_SHURUK: Int = 1
-        private const val INDEX_DHOHR: Int = 2
-        private const val INDEX_ASR_SHAFI: Int = 3
-        private const val INDEX_MAGHRIB: Int = 4
-        private const val INDEX_ISHA: Int = 5
-
         /**
          * current keeps the prayer times in memory for faster access.
          */
         private var current: PrayerTimeData? = null
 
         /**
-         * fromAssetData reads prayer times for the given city and returns
-         * a multi-dimensional array with this format.
-         *   - 1st Index: Month ( 0 - 11 )
-         *   - 2nd Index: Day of Month ( 0 - 30 )
-         *   - 3rd Index: Prayer Time ( 0 - 5 ) [fajr, shuruk, dhohr, asr, maghrib, isha]
-         *   - Values:    Minutes from 00:00
+         * get returns prayer time data.
+         * Note: method and city parameters are kept for backward compatibility
+         * but the new dataset is universal (not specific to method/city).
          */
         fun get(context: Context, method: PrayerTimeMethod, city: PrayerTimeCity): PrayerTimeData {
             if (current == null || current!!.city != city || current!!.method != method) {
-                current = PrayerTimeData(method, city, readAssetFile(context, method, city))
+                val dataSource = PrayerTimeDataNew.get(context)
+                current = PrayerTimeData(method, city, dataSource)
             }
             return current as PrayerTimeData
-        }
-
-        /**
-         * readAssetFile reads a text file from the assets directory
-         */
-        private fun readAssetFile(context: Context, method: PrayerTimeMethod, city: PrayerTimeCity): Array<Array<Array<Int>>> {
-            val path = "values/$method.$city.json"
-            val text = context.assets.open(path).bufferedReader().use { it.readText() }
-            return Gson().fromJson(text, Array<Array<Array<Int>>>::class.java)
         }
     }
 }
