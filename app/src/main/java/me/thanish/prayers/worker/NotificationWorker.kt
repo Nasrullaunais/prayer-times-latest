@@ -19,12 +19,12 @@ import me.thanish.prayers.domain.PrayerTimeType
 import java.time.LocalDateTime
 
 /**
- * Worker to show a notification approximately 10 minutes before a prayer time
- * with a countdown timer to show the time remaining.
+ * Worker to show a notification before Iqamah time (which is 10 minutes after Adhan).
+ * The notification shows at (Adhan + 10 mins - offset) and counts down to Iqamah time.
  */
 class NotificationWorker : BroadcastReceiver() {
     /**
-     * Runs approximately 10 minutes before the prayer time
+     * Runs at the scheduled time to show the notification
      */
     override fun onReceive(context: Context?, intent: Intent?) {
         val prayerTimeId = intent?.getStringExtra(INPUT_PRAYER_TIME_ID) ?: return
@@ -33,7 +33,7 @@ class NotificationWorker : BroadcastReceiver() {
     }
 
     /**
-     * Create a timer notification for a specific prayer time
+     * Create a timer notification for a specific prayer time showing countdown to Iqamah
      */
     private fun doNotify(context: Context, prayerTime: PrayerTime) {
         if (!NotificationOffset.isEnabled(context)) {
@@ -47,19 +47,25 @@ class NotificationWorker : BroadcastReceiver() {
         Log.i(TAG, "Creating notification for prayer time: $prayerTime")
         val manager = context.getSystemService(NotificationManager::class.java)
         val notificationId = prayerTime.getEpochSeconds()
-        val notificationExpiresIn = getNotificationExpireTime(prayerTime)
+        val iqamahTime = getIqamahTime(prayerTime)
+        val notificationExpiresIn = getNotificationExpireTime(iqamahTime)
         if (notificationExpiresIn <= 0.toLong()) {
             Log.i(TAG, "Notification already expired. Ignoring it.")
             return
         }
+
+        // Format prayer time in 12-hour format
+        val formatter = java.time.format.DateTimeFormatter.ofPattern("h:mm a")
+        val prayerTimeString = prayerTime.time.toLocalTime().format(formatter)
+
         val notificationBuilder = NotificationCompat.Builder(context, CH_ID)
             .setUsesChronometer(true)
             .setShowWhen(true)
-            .setWhen(prayerTime.getEpochMilli())
+            .setWhen(iqamahTime)
             .setTimeoutAfter(notificationExpiresIn)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(context.getString(R.string.notification_title, prayerTime.type.getLabel(context)))
-            .setContentText(context.getString(R.string.notification_body, prayerTime.type.getLabel(context), prayerTime.getTimeString()))
+            .setContentText(context.getString(R.string.notification_body, prayerTime.type.getLabel(context), prayerTimeString))
 
         manager.notify(notificationId, notificationBuilder.build())
     }
@@ -138,9 +144,11 @@ class NotificationWorker : BroadcastReceiver() {
 
         /**
          * Helper function to get the timeout for the notification worker.
+         * Notification time = Adhan time + IQAMAH_OFFSET - user's offset setting
          */
         private fun getNotificationTime(context: Context, prayerTime: PrayerTime): Long {
-            val timestamp = prayerTime.getEpochMilli() - NotificationOffset.get(context).getMilli()
+            val offset = NotificationOffset.get(context)
+            val timestamp = prayerTime.getEpochMilli() + offset.getMilli()
             if (timestamp < System.currentTimeMillis()) {
                 return System.currentTimeMillis() + 1000 * 5
             }
@@ -148,16 +156,23 @@ class NotificationWorker : BroadcastReceiver() {
         }
 
         /**
+         * Helper function to get Iqamah time (10 minutes after Adhan).
+         */
+        private fun getIqamahTime(prayerTime: PrayerTime): Long {
+            return prayerTime.getEpochMilli() + (NotificationOffset.IQAMAH_OFFSET_MINUTES * 60 * 1000L)
+        }
+
+        /**
          * Helper function to get the expire time for the notification worker.
          * Returns the duration until the notification expires in milliseconds.
+         * Notification expires at Iqamah time.
          */
-        private fun getNotificationExpireTime(prayerTime: PrayerTime): Long {
-            val prayerTimestamp = prayerTime.getEpochMilli()
+        private fun getNotificationExpireTime(iqamahTime: Long): Long {
             val currentTimestamp = System.currentTimeMillis()
-            if (prayerTimestamp <= currentTimestamp) {
+            if (iqamahTime <= currentTimestamp) {
                 return 0
             }
-            return prayerTimestamp - currentTimestamp
+            return iqamahTime - currentTimestamp
         }
     }
 }

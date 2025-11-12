@@ -2,7 +2,7 @@
     <string name="app_name">යාඥාවන්</string>
     <string name="notification_title">%1$s යාඥාව සඳහා වේලාවයි</string>
     <string name="notification_channel_title">යාඥා කාලය</string>
-    <string name="notification_channel_description">යාඥා කිරීමට වේලාව පැමිණි විට දැනුම් දෙයි</string>
+    <string name="notification_channel_description">ඉකාමා වේලාවට පෙර දැනුම් දෙයි</string>
     <string name="route_compass_name">මාලිමාව</string>
     <string name="route_compass_north">උතුර</string>
     <string name="route_compass_priority_high">නිරවද්‍යතාවය: ඉහළ</string>
@@ -40,10 +40,10 @@
     <string name="next_prayer_widget_name">මීළඟ යාඥා</string>
     <string name="next_prayer_widget_title">මීළඟ යාඥා වේලාව</string>
     <string name="prayers_time_until_hm">පැය %dයි විනාඩි %dයි</string>
-    <string name="prayers_time_until_m">%d மணி, %d நிமிடங்கள்</string>
+    <string name="prayers_time_until_m">විනාඩි %dයි</string>
     <string name="route_settings_open_website">https://prayertime.lk</string>
     <string name="route_settings_section_corrections">නිවැරදි කිරීම්</string>
     <string name="hijri_calendar_offset_template">දින %d</string>
-    <string name="route_settings_notifications_before_adhan">අසාන් කිරීමට පෙර</string>
-    <string name="notification_body">%1$s යාච්ඤාව %2$s ට ආරම්භ වේ</string>
+    <string name="route_settings_notifications_before_adhan">ඉකාමා වේලාවට පෙර විනාඩි</string>
+    <string name="notification_body">අසාන් %2$s, ඉකාමා විනාඩි 10කින්</string>
 </resources>

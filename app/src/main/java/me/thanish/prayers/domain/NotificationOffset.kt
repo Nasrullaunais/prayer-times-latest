@@ -6,7 +6,9 @@ import me.thanish.prayers.R
 
 /**
  * NotificationOffset is the offset for notifications in minutes.
- * Currently this only supports notifying before the prayer time.
+ * This represents how many minutes before Iqamah (which is 10 mins after Adhan) to notify.
+ * For example, if offset is 10, notification appears at Adhan time.
+ * If offset is 0, notification appears at Iqamah time (10 mins after Adhan).
  */
 class NotificationOffset(val offset: Int) {
     /**
@@ -22,9 +24,11 @@ class NotificationOffset(val offset: Int) {
 
     /**
      * getMilli returns the offset in milliseconds.
+     * This calculates when to show notification relative to Adhan time.
+     * Notification time = Adhan + IQAMAH_OFFSET - offset
      */
-    fun getMilli(): Int {
-        return offset * 60 * 1000
+    fun getMilli(): Long {
+        return (IQAMAH_OFFSET_MINUTES - offset) * 60 * 1000L
     }
 
     /**
@@ -40,24 +44,32 @@ class NotificationOffset(val offset: Int) {
 
     companion object {
         /**
+         * IQAMAH_OFFSET_MINUTES is the time in minutes after Adhan when Iqamah occurs.
+         */
+        const val IQAMAH_OFFSET_MINUTES: Int = 10
+
+        /**
          * DISABLED_OFFSET is the offset when notifications are disabled.
          */
         const val DISABLED_OFFSET: Int = -1
 
         /**
          * DEFAULT_OFFSET is the default offset in minutes.
+         * Default is 10 mins which means notification at Adhan time.
          */
-        const val DEFAULT_OFFSET: Int = 5
+        const val DEFAULT_OFFSET: Int = 10
 
         /**
          * MIN_OFFSET is the minimum offset in minutes.
+         * 0 means notification at Iqamah time (10 mins after Adhan).
          */
         const val MIN_OFFSET: Int = 0
 
         /**
          * MAX_OFFSET is the maximum offset in minutes.
+         * Max equals Iqamah offset, meaning notification at Adhan time.
          */
-        const val MAX_OFFSET: Int = 30
+        const val MAX_OFFSET: Int = IQAMAH_OFFSET_MINUTES
 
         /**
          * STORE_KEY is the MMKV key for storing the notification offset.

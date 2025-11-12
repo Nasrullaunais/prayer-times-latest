@@ -2,7 +2,7 @@
     <string name="app_name">தொழுகைகள்</string>
     <string name="notification_title">%1$s தொழுகைக்கான நேரம்</string>
     <string name="notification_channel_title">தொழுகை நேரம்</string>
-    <string name="notification_channel_description">தொழுகை நேரம் வரும்போது அறிவிக்கும்</string>
+    <string name="notification_channel_description">ஜமாஅத் நேரத்திற்கு முன் அறிவிக்கும்</string>
     <string name="route_compass_name">திசைகாட்டி</string>
     <string name="route_compass_north">வடக்கு</string>
     <string name="route_compass_priority_high">துல்லியம்: உயர்</string>
@@ -44,6 +44,6 @@
     <string name="route_settings_open_website">https://prayertime.lk</string>
     <string name="route_settings_section_corrections">திருத்தங்கள்</string>
     <string name="hijri_calendar_offset_template">%d நாட்கள்</string>
-    <string name="route_settings_notifications_before_adhan">அதானுக்கு முன் நிமிடங்கள்</string>
-    <string name="notification_body">%1$s தொழுகை %2$s மணிக்கு தொடங்குகிறது</string>
+    <string name="route_settings_notifications_before_adhan">ஜமாஅத்திற்கு முன் நிமிடங்கள்</string>
+    <string name="notification_body">அதான் %2$s, ஜமாஅத் 10 நிமிடங்களில்</string>
 </resources>
