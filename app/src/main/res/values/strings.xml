@@ -43,6 +43,7 @@
     <string name="route_home_title">Prayer Times</string>
     <string name="next_prayer_widget_name">Next Prayer</string>
     <string name="next_prayer_widget_title">Next prayer time</string>
+    <string name="all_prayers_widget_name">All Prayer Times</string>
     <string name="prayers_time_until_hm">in %dh, %dmins</string>
     <string name="prayers_time_until_m">in %dmins</string>
     <string name="notification_body">Adhan at %2$s, Iqamah in 10 mins</string>

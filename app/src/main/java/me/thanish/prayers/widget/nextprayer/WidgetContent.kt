@@ -11,82 +11,45 @@ import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
-import androidx.glance.preview.ExperimentalGlancePreviewApi
-import androidx.glance.preview.Preview
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import me.thanish.prayers.domain.PrayerTime
-import me.thanish.prayers.domain.PrayerTimeCity
-import me.thanish.prayers.domain.PrayerTimeMethod
-import me.thanish.prayers.domain.PrayerTimeTable
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun WidgetContent(prayerTime: PrayerTime) {
     val context = LocalContext.current
+    val formatter = DateTimeFormatter.ofPattern("h:mm a")
+    val timeString = prayerTime.time.toLocalTime().format(formatter)
 
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
             .background(GlanceTheme.colors.surface)
-            .padding(8.dp)
+            .padding(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Spacer(GlanceModifier.defaultWeight())
-        Column(
-            horizontalAlignment = Alignment.Start,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = GlanceModifier.fillMaxWidth()
-        ) {
-            Text(
-                text = "Next",
-                style = TextStyle(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 8.sp,
-                    color = GlanceTheme.colors.onSurface
-                ),
+        Text(
+            text = prayerTime.type.getLabel(context),
+            style = TextStyle(
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                color = GlanceTheme.colors.onSurface
             )
-            Spacer(GlanceModifier.height(4.dp))
-            Text(
-                text = prayerTime.type.getLabel(context),
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    color = GlanceTheme.colors.onSurface
-                )
+        )
+        Spacer(GlanceModifier.height(4.dp))
+        Text(
+            text = timeString,
+            style = TextStyle(
+                fontWeight = FontWeight.Medium,
+                fontSize = 22.sp,
+                color = GlanceTheme.colors.primary
             )
-            Text(
-                text = prayerTime.getTimeString(),
-                style = TextStyle(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = GlanceTheme.colors.onSurface
-                )
-            )
-        }
-        Spacer(GlanceModifier.defaultWeight())
+        )
     }
 }
 
-@Composable
-@OptIn(ExperimentalGlancePreviewApi::class)
-@Preview(widthDp = 80, heightDp = 100)
-fun WidgetContentAsrPreview() {
-    val times = PrayerTimeTable.forToday(LocalContext.current, PrayerTimeMethod.shafi, PrayerTimeCity.colombo)
-
-    GlanceTheme(GlanceTheme.colors) {
-        WidgetContent(times.asr)
-    }
-}
-
-@Composable
-@OptIn(ExperimentalGlancePreviewApi::class)
-@Preview(widthDp = 80, heightDp = 100)
-fun WidgetContentMaghribPreview() {
-    val times = PrayerTimeTable.forToday(LocalContext.current, PrayerTimeMethod.shafi, PrayerTimeCity.colombo)
-
-    GlanceTheme(GlanceTheme.colors) {
-        WidgetContent(times.maghrib)
-    }
-}

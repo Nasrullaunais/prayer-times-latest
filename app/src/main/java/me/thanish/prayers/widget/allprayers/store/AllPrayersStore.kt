@@ -1,0 +1,37 @@
+package me.thanish.prayers.widget.allprayers.store
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import me.thanish.prayers.domain.PrayerTimeCity
+import me.thanish.prayers.domain.PrayerTimeMethod
+import me.thanish.prayers.domain.PrayerTimeTable
+import java.time.LocalDate
+
+/**
+ * AllPrayersStore is a data store for getting all prayer times for today.
+ * This will emit the prayer times table every minute.
+ */
+class AllPrayersStore(
+    private val context: Context,
+    private val interval: Long = 60_000 // Update every minute
+) : DataStore<PrayerTimeTable> {
+    override val data: Flow<PrayerTimeTable>
+        get() {
+            return flow {
+                while (true) {
+                    val method = PrayerTimeMethod.get(context)
+                    val city = PrayerTimeCity.get(context)
+                    emit(PrayerTimeTable.forDate(context, method, city, LocalDate.now()))
+                    delay(interval)
+                }
+            }
+        }
+
+    override suspend fun updateData(transform: suspend (t: PrayerTimeTable) -> PrayerTimeTable): PrayerTimeTable {
+        TODO("Not yet implemented")
+    }
+}
+
