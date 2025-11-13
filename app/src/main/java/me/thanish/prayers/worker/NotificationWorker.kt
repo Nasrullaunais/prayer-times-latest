@@ -12,6 +12,7 @@ import androidx.core.app.AlarmManagerCompat
 import androidx.core.app.NotificationCompat
 import me.thanish.prayers.R
 import me.thanish.prayers.domain.NotificationOffset
+import me.thanish.prayers.domain.PrayerNotificationOffsets
 import me.thanish.prayers.domain.PrayerTime
 import me.thanish.prayers.domain.PrayerTimeCity
 import me.thanish.prayers.domain.PrayerTimeMethod
@@ -143,12 +144,16 @@ class NotificationWorker : BroadcastReceiver() {
         }
 
         /**
-         * Helper function to get the timeout for the notification worker.
-         * Notification time = Adhan time + IQAMAH_OFFSET - user's offset setting
+         * Helper function to get the notification time for a prayer.
+         * Notification time = Adhan time + IQAMAH_OFFSET - user's offset setting - prayer-specific offset
          */
         private fun getNotificationTime(context: Context, prayerTime: PrayerTime): Long {
             val offset = NotificationOffset.get(context)
-            val timestamp = prayerTime.getEpochMilli() + offset.getMilli()
+            val prayerOffsets = PrayerNotificationOffsets.get(context)
+            val prayerSpecificOffset = prayerOffsets.getOffset(prayerTime.type)
+
+            // Base time is: Adhan + IQAMAH_OFFSET - global offset - prayer-specific offset (in minutes)
+            val timestamp = prayerTime.getEpochMilli() + offset.getMilli() - (prayerSpecificOffset * 60 * 1000L)
             if (timestamp < System.currentTimeMillis()) {
                 return System.currentTimeMillis() + 1000 * 5
             }

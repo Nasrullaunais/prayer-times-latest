@@ -24,19 +24,32 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.thanish.prayers.R
 import me.thanish.prayers.domain.PrayerTimeCity
+import me.thanish.prayers.domain.PrayerTimeMethod
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SelectCityDropdown(
     city: PrayerTimeCity,
+    method: PrayerTimeMethod,
     onCityChange: (PrayerTimeCity) -> Unit
 ) {
     val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
 
+    // Filter cities based on method
+    val availableCities = if (method == PrayerTimeMethod.acju) {
+        // For ACJU method, show all districts except 'others'
+        PrayerTimeCity.entries.filter { it != PrayerTimeCity.others }
+    } else {
+        // For old method, only Colombo is available
+        listOf(PrayerTimeCity.colombo)
+    }
+
+    val isEnabled = method == PrayerTimeMethod.acju
+
     ExposedDropdownMenuBox(
         expanded = expanded,
-        onExpandedChange = { expanded = it },
+        onExpandedChange = { if (isEnabled) expanded = it },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -49,12 +62,18 @@ fun SelectCityDropdown(
             )
             Spacer(modifier = Modifier.width(20.dp))
             TextButton(
-                onClick = { expanded = true }, modifier = Modifier
+                onClick = { if (isEnabled) expanded = true },
+                enabled = isEnabled,
+                modifier = Modifier
                     .weight(3f)
-                    .menuAnchor(type = MenuAnchorType.PrimaryNotEditable, enabled = true)
+                    .menuAnchor(type = MenuAnchorType.PrimaryNotEditable, enabled = isEnabled)
             ) {
                 Text(
-                    city.getLabel(context),
+                    if (method == PrayerTimeMethod.old_method) {
+                        PrayerTimeCity.colombo.getLabel(context)
+                    } else {
+                        city.getLabel(context)
+                    },
                     fontSize = 16.sp,
                 )
                 Spacer(modifier = Modifier.weight(1f))
@@ -62,7 +81,7 @@ fun SelectCityDropdown(
         }
 
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            PrayerTimeCity.entries.forEach { option ->
+            availableCities.forEach { option ->
                 DropdownMenuItem(
                     contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                     text = {

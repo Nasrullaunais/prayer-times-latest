@@ -1,4 +1,9 @@
 <resources>
     <string name="prayers_city_colombo">கொழும்பு</string>
+    <string name="prayers_city_kandy">கண்டி</string>
+    <string name="prayers_city_galle">காலி</string>
+    <string name="prayers_city_batticaloa">மட்டக்களப்பு</string>
+    <string name="prayers_city_kurunegala">குருநாகல்</string>
+    <string name="prayers_city_rathnapura_kegalle">இரத்தினபுரி &amp; கேகாலை</string>
     <string name="prayers_city_others">மற்றவை</string>
 </resources>

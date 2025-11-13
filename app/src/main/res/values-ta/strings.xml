@@ -31,8 +31,8 @@
     <string name="prayers_type_asr">அஸ்ர்</string>
     <string name="prayers_type_maghrib">மஃரிப்</string>
     <string name="prayers_type_isha">இஷா</string>
-    <string name="prayers_method_shafi">ஷாஃபி</string>
-    <string name="prayers_method_hanafi">ஹனஃபி</string>
+    <string name="prayers_method_old">பழைய முறை</string>
+    <string name="prayers_method_acju">ACJU முறை</string>
     <string name="notification_offset_template">%d நிமி.</string>
     <string name="notification_offset_disabled">வேண்டாம்</string>
     <string name="hijri_calendar_offset_disabled">முடக்கப்பட்டது</string>
@@ -43,7 +43,7 @@
     <string name="prayers_time_until_m">%d நிமிடங்கள்</string>
     <string name="route_settings_open_website">https://prayertime.lk</string>
     <string name="route_settings_section_corrections">திருத்தங்கள்</string>
-    <string name="hijri_calendar_offset_template">%d நாட்கள்</string>
+    <string name="hijri_calendar_offset_template">%s நாட்கள்</string>
     <string name="route_settings_notifications_before_adhan">ஜமாஅத்திற்கு முன் நிமிடங்கள்</string>
     <string name="notification_body">அதான் %2$s, ஜமாஅத் 10 நிமிடங்களில்</string>
 </resources>

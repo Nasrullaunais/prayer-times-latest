@@ -37,26 +37,17 @@ fun AllPrayersWidgetContent(prayerTable: PrayerTimeTable) {
         modifier = GlanceModifier
             .fillMaxSize()
             .background(GlanceTheme.colors.surface)
-            .padding(12.dp),
+            .padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.Top
     ) {
-        // Header
-//        Text(
-//            text = "Prayer Times",
-//            style = TextStyle(
-//                fontWeight = FontWeight.Bold,
-//                fontSize = 16.sp,
-//                color = GlanceTheme.colors.primary
-//            ),
-//        )
-
-        Spacer(GlanceModifier.height(10.dp))
+        Spacer(GlanceModifier.height(4.dp))
 
         // All prayer times
         Column(
             modifier = GlanceModifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.Start
+            horizontalAlignment = Alignment.Start,
+            verticalAlignment = Alignment.Top
         ) {
             val prayers = prayerTable.toList().filter { it.type.shouldNotify() }
             prayers.forEachIndexed { index, prayer ->
@@ -71,7 +62,7 @@ fun AllPrayersWidgetContent(prayerTable: PrayerTimeTable) {
 
                 // Add spacer between rows, but not after the last one
                 if (index < prayers.size - 1) {
-                    Spacer(GlanceModifier.height(4.dp))
+                    Spacer(GlanceModifier.height(3.dp))
                 }
             }
         }
@@ -88,13 +79,13 @@ fun PrayerRow(name: String, time: String, isNext: Boolean) {
             .fillMaxWidth()
             .background(bgColor)
             .cornerRadius(8.dp)
-            .padding(vertical = 6.dp, horizontal = 10.dp),
+            .padding(vertical = 5.dp, horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = name,
             style = TextStyle(
-                fontSize = 14.sp,
+                fontSize = 13.sp,
                 fontWeight = if (isNext) FontWeight.Bold else FontWeight.Medium,
                 color = GlanceTheme.colors.onSurface
             ),
@@ -104,7 +95,7 @@ fun PrayerRow(name: String, time: String, isNext: Boolean) {
         Text(
             text = time,
             style = TextStyle(
-                fontSize = 14.sp,
+                fontSize = 13.sp,
                 fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal,
                 color = GlanceTheme.colors.onSurface,
                 textAlign = TextAlign.End

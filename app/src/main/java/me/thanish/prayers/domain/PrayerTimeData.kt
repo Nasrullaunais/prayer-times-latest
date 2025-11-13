@@ -72,7 +72,7 @@ internal class PrayerTimeData(
          */
         fun get(context: Context, method: PrayerTimeMethod, city: PrayerTimeCity): PrayerTimeData {
             if (current == null || current!!.city != city || current!!.method != method) {
-                val dataSource = PrayerTimeDataNew.get(context)
+                val dataSource = PrayerTimeDataNew.get(context, method, city)
                 current = PrayerTimeData(method, city, dataSource)
             }
             return current as PrayerTimeData

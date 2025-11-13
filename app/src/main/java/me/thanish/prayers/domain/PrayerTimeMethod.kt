@@ -11,8 +11,8 @@ enum class PrayerTimeMethod(
     private val labelKey: Int,
     private val descriptionKey: Int? = null
 ) {
-    shafi(R.string.prayers_method_shafi),
-    hanafi(R.string.prayers_method_hanafi);
+    old_method(R.string.prayers_method_old),
+    acju(R.string.prayers_method_acju);
 
     /**
      * getLabel returns the name of the prayer method with i18n.
@@ -52,7 +52,7 @@ enum class PrayerTimeMethod(
          * get returns the current prayer method.
          */
         fun get(context: Context): PrayerTimeMethod {
-            val index = getIntegerSync(context, STORE_KEY, shafi.ordinal)
+            val index = getIntegerSync(context, STORE_KEY, acju.ordinal)
             return entries[index]
         }
     }

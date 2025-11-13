@@ -44,6 +44,6 @@ fun getDefaultDateString(date: LocalDate): String {
  */
 fun getHijrahDateString(date: LocalDate, context: Context): String {
     val offsetDays = HijriCalendarOffset.get(context).offset.toLong()
-    val formatter = DateTimeFormatter.ofPattern("MMM u هـ d", Locale.forLanguageTag("ar"))
-    return HijrahDate.from(date.plusDays(offsetDays)).format(formatter)
+    val formatter = DateTimeFormatter.ofPattern("d MMM u", Locale.forLanguageTag("ar"))
+    return HijrahDate.from(date.plusDays(offsetDays)).format(formatter) + " هـ"
 }

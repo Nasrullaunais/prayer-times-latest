@@ -34,11 +34,11 @@
     <string name="prayers_type_asr">Asr</string>
     <string name="prayers_type_maghrib">Maghrib</string>
     <string name="prayers_type_isha">Isha</string>
-    <string name="prayers_method_shafi">Shafi</string>
-    <string name="prayers_method_hanafi">Hanafi</string>
+    <string name="prayers_method_old">Old Method</string>
+    <string name="prayers_method_acju">ACJU Method</string>
     <string name="notification_offset_template">%d mins</string>
     <string name="notification_offset_disabled">Disabled</string>
-    <string name="hijri_calendar_offset_template">%d days</string>
+    <string name="hijri_calendar_offset_template">%s days</string>
     <string name="hijri_calendar_offset_disabled">Disabled</string>
     <string name="route_home_title">Prayer Times</string>
     <string name="next_prayer_widget_name">Next Prayer</string>

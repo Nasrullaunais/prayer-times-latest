@@ -45,6 +45,7 @@ fun HijriCalendarOffsetSlider(
             value = offset.offset.toFloat(),
             onValueChange = { onOffsetChange(HijriCalendarOffset(it.toInt())) },
             valueRange = HijriCalendarOffset.MIN_OFFSET.toFloat()..HijriCalendarOffset.MAX_OFFSET.toFloat(),
+            steps = (HijriCalendarOffset.MAX_OFFSET - HijriCalendarOffset.MIN_OFFSET - 1)
         )
     }
 }

@@ -1,4 +1,9 @@
 <resources>
     <string name="prayers_city_colombo">Colombo</string>
+    <string name="prayers_city_kandy">Kandy</string>
+    <string name="prayers_city_galle">Galle</string>
+    <string name="prayers_city_batticaloa">Batticaloa</string>
+    <string name="prayers_city_kurunegala">Kurunegala</string>
+    <string name="prayers_city_rathnapura_kegalle">Rathnapura &amp; Kegalle</string>
     <string name="prayers_city_others">Others</string>
 </resources>

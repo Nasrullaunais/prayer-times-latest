@@ -9,6 +9,11 @@ import me.thanish.prayers.R
  */
 enum class PrayerTimeCity(private val key: Int) {
     colombo(R.string.prayers_city_colombo),
+    kandy(R.string.prayers_city_kandy),
+    galle(R.string.prayers_city_galle),
+    batticaloa(R.string.prayers_city_batticaloa),
+    kurunegala(R.string.prayers_city_kurunegala),
+    rathnapura_kegalle(R.string.prayers_city_rathnapura_kegalle),
     others(R.string.prayers_city_others);
 
     /**

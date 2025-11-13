@@ -45,6 +45,7 @@ fun SelectOffsetSlider(
             value = offset.offset.toFloat(),
             onValueChange = { onOffsetChange(NotificationOffset(it.toInt())) },
             valueRange = NotificationOffset.MIN_OFFSET.toFloat()..NotificationOffset.MAX_OFFSET.toFloat(),
+            steps = (NotificationOffset.MAX_OFFSET - NotificationOffset.MIN_OFFSET - 1)
         )
     }
 }

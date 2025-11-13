@@ -31,8 +31,8 @@
     <string name="prayers_type_asr">අසර්</string>
     <string name="prayers_type_maghrib">මාග්රිබ්</string>
     <string name="prayers_type_isha">ඉෂා</string>
-    <string name="prayers_method_shafi">ෂාෆි</string>
-    <string name="prayers_method_hanafi">හනෆි</string>
+    <string name="prayers_method_old">පැරණි ක්‍රමය</string>
+    <string name="prayers_method_acju">ACJU ක්‍රමය</string>
     <string name="notification_offset_template">මිනි %d</string>
     <string name="notification_offset_disabled">එපා</string>
     <string name="hijri_calendar_offset_disabled">අක්‍රීයයි</string>
@@ -43,7 +43,7 @@
     <string name="prayers_time_until_m">විනාඩි %dයි</string>
     <string name="route_settings_open_website">https://prayertime.lk</string>
     <string name="route_settings_section_corrections">නිවැරදි කිරීම්</string>
-    <string name="hijri_calendar_offset_template">දින %d</string>
+    <string name="hijri_calendar_offset_template">දින %s</string>
     <string name="route_settings_notifications_before_adhan">ඉකාමා වේලාවට පෙර විනාඩි</string>
     <string name="notification_body">අසාන් %2$s, ඉකාමා විනාඩි 10කින්</string>
 </resources>

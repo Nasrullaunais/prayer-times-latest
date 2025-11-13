@@ -1,4 +1,9 @@
 <resources>
     <string name="prayers_city_colombo">කොළඹ</string>
+    <string name="prayers_city_kandy">මහනුවර</string>
+    <string name="prayers_city_galle">ගාල්ල</string>
+    <string name="prayers_city_batticaloa">මඩකලපුව</string>
+    <string name="prayers_city_kurunegala">කුරුණෑගල</string>
+    <string name="prayers_city_rathnapura_kegalle">රත්නපුර</string>
     <string name="prayers_city_others">වෙනත්</string>
 </resources>

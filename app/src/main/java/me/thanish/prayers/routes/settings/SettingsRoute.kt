@@ -32,10 +32,13 @@ import me.thanish.prayers.device.DEBUG_ENABLED
 import me.thanish.prayers.device.RequestPermission
 import me.thanish.prayers.domain.HijriCalendarOffset
 import me.thanish.prayers.domain.NotificationOffset
+import me.thanish.prayers.domain.PrayerNotificationOffsets
 import me.thanish.prayers.domain.PrayerTimeCity
 import me.thanish.prayers.domain.PrayerTimeMethod
+import me.thanish.prayers.domain.PrayerTimeType
 import me.thanish.prayers.routes.RouteSpec
 import me.thanish.prayers.routes.RouteType
+import me.thanish.prayers.routes.settings.components.AdvancedNotificationSettings
 import me.thanish.prayers.routes.settings.components.FeedbackIconButtons
 import me.thanish.prayers.routes.settings.components.HijriCalendarOffsetSlider
 import me.thanish.prayers.routes.settings.components.SelectCityDropdown
@@ -66,6 +69,7 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
     var method by remember { mutableStateOf(PrayerTimeMethod.get(context)) }
     var offset by remember { mutableStateOf(NotificationOffset.get(context)) }
     var hijriOffset by remember { mutableStateOf(HijriCalendarOffset.get(context)) }
+    var prayerOffsets by remember { mutableStateOf(PrayerNotificationOffsets.get(context)) }
 
     val onCityChange = { selectedCity: PrayerTimeCity ->
         city = selectedCity
@@ -78,6 +82,11 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
     val onMethodChange = { selectedMethod: PrayerTimeMethod ->
         method = selectedMethod
         PrayerTimeMethod.set(context, selectedMethod)
+        // When switching to old_method, force city to Colombo
+        if (selectedMethod == PrayerTimeMethod.old_method && city != PrayerTimeCity.colombo) {
+            city = PrayerTimeCity.colombo
+            PrayerTimeCity.set(context, PrayerTimeCity.colombo)
+        }
         if (NotificationOffset.isEnabled(context)) {
             SchedulerWorker.schedule(nav.context, method, city)
         }
@@ -94,6 +103,11 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
     val onHijriOffsetChange = { selectedOffset: HijriCalendarOffset ->
         hijriOffset = selectedOffset
         HijriCalendarOffset.set(context, selectedOffset)
+    }
+
+    val onPrayerOffsetChange = { prayerType: PrayerTimeType, newOffset: Int ->
+        prayerOffsets = prayerOffsets.withOffset(prayerType, newOffset)
+        PrayerNotificationOffsets.setForPrayer(context, prayerType, newOffset)
     }
 
     val onTestNotification = { delay: Long ->
@@ -127,6 +141,8 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
         onOffsetChange,
         hijriOffset,
         onHijriOffsetChange,
+        prayerOffsets,
+        onPrayerOffsetChange,
         onTestNotification,
         modifier
     )
@@ -142,6 +158,8 @@ fun SettingsRouteView(
     onOffsetChange: (NotificationOffset) -> Unit,
     hijriOffset: HijriCalendarOffset,
     onHijriOffsetChange: (HijriCalendarOffset) -> Unit,
+    prayerOffsets: PrayerNotificationOffsets,
+    onPrayerOffsetChange: (PrayerTimeType, Int) -> Unit,
     onTestNotification: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -155,8 +173,8 @@ fun SettingsRouteView(
             titleText = stringResource(R.string.route_settings_section_methodology),
             descriptionText = stringResource(R.string.route_settings_section_methodology_details),
         ) {
-            SelectCityDropdown(city, onCityChange)
             SelectMethodDropdown(method, onMethodChange)
+            SelectCityDropdown(city, method, onCityChange)
         }
 
         SettingsSectionWithTitle(
@@ -165,6 +183,11 @@ fun SettingsRouteView(
         ) {
             SelectOffsetToggle(offset, onOffsetChange)
             SelectOffsetSlider(offset, onOffsetChange)
+            AdvancedNotificationSettings(
+                enabled = offset.isEnabled(),
+                offsets = prayerOffsets,
+                onOffsetChange = onPrayerOffsetChange
+            )
         }
 
         SettingsSectionWithTitle(
@@ -191,13 +214,15 @@ fun SettingsRouteView(
 @Composable
 fun SettingsRoutePreview() {
     val city = PrayerTimeCity.colombo
-    val method = PrayerTimeMethod.shafi
+    val method = PrayerTimeMethod.acju
     val offset = NotificationOffset(10)
     val hijriOffset = HijriCalendarOffset(0)
+    val prayerOffsets = PrayerNotificationOffsets()
     val onCityChange: (PrayerTimeCity) -> Unit = {}
     val onMethodChange: (PrayerTimeMethod) -> Unit = {}
     val onOffsetChange: (NotificationOffset) -> Unit = {}
     val onHijriOffsetChange: (HijriCalendarOffset) -> Unit = {}
+    val onPrayerOffsetChange: (PrayerTimeType, Int) -> Unit = { _, _ -> }
     val onTestNotification: (Long) -> Unit = {}
 
     PrayersTheme {
@@ -211,9 +236,12 @@ fun SettingsRoutePreview() {
                 onOffsetChange,
                 hijriOffset,
                 onHijriOffsetChange,
+                prayerOffsets,
+                onPrayerOffsetChange,
                 onTestNotification,
                 modifier = Modifier.padding(innerPadding)
             )
         }
     }
 }
+

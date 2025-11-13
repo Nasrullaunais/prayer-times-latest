@@ -26,7 +26,8 @@ data class DayPrayerTimes(
  * This uses a simple array of 366 objects with 24-hour format times.
  */
 internal class PrayerTimeDataNew(
-    private val data: List<DayPrayerTimes>
+    private val data: List<DayPrayerTimes>,
+    private val method: PrayerTimeMethod
 ) {
     /**
      * Parse a time string in 24-hour format "HH:MM" to LocalTime
@@ -109,27 +110,41 @@ internal class PrayerTimeDataNew(
         /**
          * current keeps the prayer times in memory for faster access.
          */
+        private var currentMethod: PrayerTimeMethod? = null
+        private var currentCity: PrayerTimeCity? = null
         private var current: PrayerTimeDataNew? = null
 
         /**
          * get returns the prayer time data, loading it from assets if needed
          */
-        fun get(context: Context): PrayerTimeDataNew {
-            if (current == null) {
-                current = PrayerTimeDataNew(readAssetFile(context))
+        fun get(context: Context, method: PrayerTimeMethod, city: PrayerTimeCity): PrayerTimeDataNew {
+            if (current == null || currentMethod != method || currentCity != city) {
+                current = PrayerTimeDataNew(readAssetFile(context, method, city), method)
+                currentMethod = method
+                currentCity = city
             }
             return current as PrayerTimeDataNew
         }
 
         /**
-         * readAssetFile reads the prayer_times_clean.json file from the assets directory
+         * readAssetFile reads the appropriate prayer times JSON file based on method and city
          */
-        private fun readAssetFile(context: Context): List<DayPrayerTimes> {
-            val path = "values/prayer_times_clean.json"
+        private fun readAssetFile(context: Context, method: PrayerTimeMethod, city: PrayerTimeCity): List<DayPrayerTimes> {
+            val path = when (method) {
+                PrayerTimeMethod.old_method -> "values/prayer_times_old_method_clean.json"
+                PrayerTimeMethod.acju -> when (city) {
+                    PrayerTimeCity.colombo -> "values/prayer_times_clean.json"
+                    PrayerTimeCity.kandy -> "values/KANDY_prayer_times.json"
+                    PrayerTimeCity.galle -> "values/GALLE_prayer_times.json"
+                    PrayerTimeCity.batticaloa -> "values/BATTICALOA_prayer_times.json"
+                    PrayerTimeCity.kurunegala -> "values/KURUNEGALA_prayer_times.json"
+                    PrayerTimeCity.rathnapura_kegalle -> "values/RATHNAPURA_KEGALLE_prayer_times.json"
+                    PrayerTimeCity.others -> "values/prayer_times_clean.json" // Default to Colombo
+                }
+            }
             val text = context.assets.open(path).bufferedReader().use { it.readText() }
             val type = object : TypeToken<List<DayPrayerTimes>>() {}.type
             return Gson().fromJson(text, type)
         }
     }
 }
-

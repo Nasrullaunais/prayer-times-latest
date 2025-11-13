@@ -12,11 +12,13 @@ class HijriCalendarOffset(val offset: Int) {
      * getLabel returns the name of the offset with i18n.
      */
     fun getLabel(context: Context): String {
-        if (offset == DISABLED_OFFSET) {
-            return context.getString(R.string.hijri_calendar_offset_disabled)
-        }
         val template = context.getString(R.string.hijri_calendar_offset_template)
-        return String.format(template, offset)
+        val sign = when {
+            offset > 0 -> "+"
+            offset < 0 -> ""  // Negative sign is already included in the number
+            else -> ""
+        }
+        return String.format(template, sign + offset)
     }
 
     /**
@@ -25,22 +27,22 @@ class HijriCalendarOffset(val offset: Int) {
 
     companion object {
         /**
-         * DISABLED_OFFSET is the offset for the hijri calendar.
+         * DISABLED_OFFSET is the default offset (no adjustment to Hijri date).
          */
         const val DISABLED_OFFSET: Int = 0
 
         /**
-         * DEFAULT_OFFSET is the default offset in minutes.
+         * DEFAULT_OFFSET is the default offset (no adjustment).
          */
         const val DEFAULT_OFFSET: Int = DISABLED_OFFSET
 
         /**
-         * MIN_OFFSET is the minimum offset in minutes.
+         * MIN_OFFSET is the minimum offset in days (can adjust -3 days).
          */
         const val MIN_OFFSET: Int = -3
 
         /**
-         * MAX_OFFSET is the maximum offset in minutes.
+         * MAX_OFFSET is the maximum offset in days (can adjust +3 days).
          */
         const val MAX_OFFSET: Int = 3
 

@@ -29,7 +29,7 @@ fun WidgetContent(prayerTime: PrayerTime) {
         modifier = GlanceModifier
             .fillMaxSize()
             .background(GlanceTheme.colors.surface)
-            .padding(12.dp),
+            .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -37,16 +37,16 @@ fun WidgetContent(prayerTime: PrayerTime) {
             text = prayerTime.type.getLabel(context),
             style = TextStyle(
                 fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
+                fontSize = 14.sp,
                 color = GlanceTheme.colors.onSurface
             )
         )
-        Spacer(GlanceModifier.height(4.dp))
+        Spacer(GlanceModifier.height(2.dp))
         Text(
             text = timeString,
             style = TextStyle(
                 fontWeight = FontWeight.Medium,
-                fontSize = 22.sp,
+                fontSize = 18.sp,
                 color = GlanceTheme.colors.primary
             )
         )

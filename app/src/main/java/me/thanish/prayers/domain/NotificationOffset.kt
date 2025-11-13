@@ -67,9 +67,9 @@ class NotificationOffset(val offset: Int) {
 
         /**
          * MAX_OFFSET is the maximum offset in minutes.
-         * Max equals Iqamah offset, meaning notification at Adhan time.
+         * Max is 20 minutes, allowing notification up to 10 mins before Adhan time.
          */
-        const val MAX_OFFSET: Int = IQAMAH_OFFSET_MINUTES
+        const val MAX_OFFSET: Int = 20
 
         /**
          * STORE_KEY is the MMKV key for storing the notification offset.
