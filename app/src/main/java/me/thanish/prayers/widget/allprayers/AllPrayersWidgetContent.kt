@@ -38,7 +38,8 @@ fun AllPrayersWidgetContent(prayerTable: PrayerTimeTable) {
 
     // Detect Samsung devices for font scaling with increased boost for One UI 7
     val isSamsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
-    val fontScale = if (isSamsung) 1.6f else 1.15f
+    // Don't apply extra scaling on non-Samsung devices - base calculation is now sufficient
+    val fontScale = if (isSamsung) 1.4f else 1.0f
 
     // Calculate available height for prayers
     val prayers = prayerTable.toList().filter { it.type.shouldNotify() }
@@ -53,18 +54,20 @@ fun AllPrayersWidgetContent(prayerTable: PrayerTimeTable) {
     val showOnlyTimes = widgetWidth.value < 100f
 
     // Calculate dynamic row height to fill entire widget
-    val totalPadding = 20.dp // 10.dp padding on each side
-    val availableHeight = widgetHeight - totalPadding
+    val totalPadding = 16.dp // 8.dp padding on each side (reduced from 20.dp)
+    val spacingBetweenRows = 2.dp // Reduced from 6.dp to fit more compactly
+    val totalSpacing = spacingBetweenRows.value * (prayerCount - 1).coerceAtLeast(0)
+    val availableHeight = widgetHeight - totalPadding - totalSpacing.dp
 
     // Each row gets equal height to fill the entire available space
-    // Using smaller divisor to give rows more height for better readability
-    val rowHeight = if (prayerCount > 0) (availableHeight.value / (prayerCount * 0.60f)).dp else 0.dp
+    // Distribute available height evenly among all prayer rows
+    val rowHeight = if (prayerCount > 0) (availableHeight.value / prayerCount).dp else 0.dp
 
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
             .background(GlanceTheme.colors.surface)
-            .padding(10.dp),
+            .padding(8.dp), // Reduced from 10.dp
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -84,7 +87,7 @@ fun AllPrayersWidgetContent(prayerTable: PrayerTimeTable) {
 
             // Add spacing between rows (except after the last row)
             if (index < prayers.size - 1) {
-                Spacer(GlanceModifier.height(6.dp))
+                Spacer(GlanceModifier.height(spacingBetweenRows))
             }
         }
     }
@@ -104,29 +107,33 @@ fun PrayerRow(
     // More expressive glassmorphism colors with stronger highlighting for next prayer
     val bgColor = if (isNext) Color(0x55448AFF) else Color.Transparent
 
-    // Calculate font size based on both height AND width (like FontFitTextView)
-    // Height-based calculation - increased multiplier for larger fonts
-    val heightBasedSize = (rowHeight.value * 0.52f).coerceIn(16f, 36f)
+    // Calculate font size based on row height primarily, with width as backup constraint
+    // Height-based calculation - much more aggressive scaling for better readability
+    val heightBasedSize = (rowHeight.value * 0.60f).coerceIn(12f, 56f) // Balanced minimum size
 
-    // Width-based calculation - scale down for narrow widgets
-    // Assume average text length of ~15 characters per side (name + time)
-    val availableWidth = widgetWidth.value - 40f // subtract padding
-    val widthBasedSize = (availableWidth / 15f).coerceIn(16f, 36f)
+    // Width-based calculation - more lenient to not restrict height-based scaling too much
+    val availableWidth = widgetWidth.value - 32f // subtract reduced padding
+    val widthBasedSize = (availableWidth / 10f).coerceIn(12f, 56f) // More generous divisor
 
-    // Take the minimum of both to ensure text fits in both dimensions
-    val baseFontSize = minOf(heightBasedSize, widthBasedSize)
+    // Use height-based primarily, only constrain if width is really too small
+    // This ensures fonts scale with widget size instead of being stuck at minimum
+    val baseFontSize = if (widgetWidth.value < 150f) {
+        minOf(heightBasedSize, widthBasedSize) // Constrain for very narrow widgets
+    } else {
+        heightBasedSize // Use height-based for normal widgets (scales properly)
+    }
 
-    // Apply Samsung scaling
+    // Apply font scaling (1.0x for non-Samsung, 1.4x for Samsung)
     val normalFontSize = (baseFontSize * fontScale).sp
-    val nextFontSize = ((baseFontSize + 1f) * fontScale).sp
+    val nextFontSize = ((baseFontSize + 3f) * fontScale).sp // Increased difference
 
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
             .height(rowHeight)
             .background(bgColor)
-            .cornerRadius(10.dp)
-            .padding(vertical = 6.dp, horizontal = 10.dp),
+            .cornerRadius(8.dp)
+            .padding(vertical = 3.dp, horizontal = 8.dp), // Reduced padding for more compact layout
         verticalAlignment = Alignment.CenterVertically,
         horizontalAlignment = if (showOnlyTimes) Alignment.CenterHorizontally else Alignment.Start
     ) {
