@@ -2,8 +2,8 @@ package me.thanish.prayers.routes.home.components
 
 
 import android.content.Context
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +31,9 @@ fun MainRouteHeading(date: LocalDate) {
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 2.dp,
-        modifier = Modifier.padding(horizontal = 16.dp)
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth()
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -44,7 +46,7 @@ fun MainRouteHeading(date: LocalDate) {
             )
             Text(
                 text = "${getDefaultDateString(date)}  |  ${getHijrahDateString(date, context)}",
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.typography.headlineSmall.color,
                 modifier = Modifier.alpha(0.85f)
             )

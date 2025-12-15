@@ -78,11 +78,11 @@ fun MainRouteView(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .fillMaxSize(),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.TopCenter
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             MainRouteHeading(date)
-            Spacer(modifier = Modifier.height(80.dp))
+            Spacer(modifier = Modifier.height(24.dp))
             MainRouteContent(method, city, date, onDateChange)
         }
     }

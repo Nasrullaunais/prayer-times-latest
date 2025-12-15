@@ -41,6 +41,12 @@
     <string name="hijri_calendar_offset_template">%s days</string>
     <string name="hijri_calendar_offset_disabled">Disabled</string>
     <string name="route_home_title">Prayer Times</string>
+    <string name="route_home_go_to_today">Go to Today</string>
+    <string name="route_home_method_label">Method: %s</string>
+    <string name="notification_permission_title">Stay Updated with Prayer Times</string>
+    <string name="notification_permission_message">Get timely reminders for prayer times throughout the day. We\'ll notify you before each prayer time so you never miss a prayer.</string>
+    <string name="notification_permission_enable">Enable Notifications</string>
+    <string name="notification_permission_later">Maybe Later</string>
     <string name="next_prayer_widget_name">Next Prayer</string>
     <string name="next_prayer_widget_title">Next prayer time</string>
     <string name="all_prayers_widget_name">All Prayer Times</string>
