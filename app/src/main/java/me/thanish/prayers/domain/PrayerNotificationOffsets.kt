@@ -44,14 +44,38 @@ data class PrayerNotificationOffsets(
 
     companion object {
         /**
-         * MIN_OFFSET is the minimum offset in minutes (can be negative for after iqamah)
+         * MIN_OFFSET is the minimum offset in minutes for regular prayers (can be negative for after iqamah)
          */
         const val MIN_OFFSET: Int = -10
 
         /**
-         * MAX_OFFSET is the maximum offset in minutes (before adhan)
+         * MAX_OFFSET is the maximum offset in minutes for regular prayers (before adhan)
          */
         const val MAX_OFFSET: Int = 10
+
+        /**
+         * FAJR_MIN_OFFSET is the minimum offset in minutes for Fajr (broader range)
+         */
+        const val FAJR_MIN_OFFSET: Int = -30
+
+        /**
+         * FAJR_MAX_OFFSET is the maximum offset in minutes for Fajr (broader range)
+         */
+        const val FAJR_MAX_OFFSET: Int = 30
+
+        /**
+         * Get the min offset for a specific prayer type
+         */
+        fun getMinOffset(type: PrayerTimeType): Int {
+            return if (type == PrayerTimeType.fajr) FAJR_MIN_OFFSET else MIN_OFFSET
+        }
+
+        /**
+         * Get the max offset for a specific prayer type
+         */
+        fun getMaxOffset(type: PrayerTimeType): Int {
+            return if (type == PrayerTimeType.fajr) FAJR_MAX_OFFSET else MAX_OFFSET
+        }
 
         /**
          * Store keys for each prayer time offset

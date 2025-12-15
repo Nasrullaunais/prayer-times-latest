@@ -12,8 +12,8 @@ android {
         applicationId = "me.thanish.prayers"
         minSdk = 26
         targetSdk = 35
-        versionCode = 32
-        versionName = "4.1.0"
+        versionCode = 34
+        versionName = "4.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -24,6 +24,10 @@ android {
             storePassword = "prayer123"
             keyAlias = "prayers-key"
             keyPassword = "prayer123"
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+            enableV4Signing = true
         }
     }
 

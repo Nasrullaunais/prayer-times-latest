@@ -30,6 +30,7 @@ import androidx.navigation.NavController
 import me.thanish.prayers.R
 import me.thanish.prayers.device.DEBUG_ENABLED
 import me.thanish.prayers.device.RequestPermission
+import me.thanish.prayers.domain.GlobalPrayerOffset
 import me.thanish.prayers.domain.HijriCalendarOffset
 import me.thanish.prayers.domain.NotificationOffset
 import me.thanish.prayers.domain.PrayerNotificationOffsets
@@ -40,10 +41,10 @@ import me.thanish.prayers.routes.RouteSpec
 import me.thanish.prayers.routes.RouteType
 import me.thanish.prayers.routes.settings.components.AdvancedNotificationSettings
 import me.thanish.prayers.routes.settings.components.FeedbackIconButtons
+import me.thanish.prayers.routes.settings.components.GlobalPrayerOffsetSlider
 import me.thanish.prayers.routes.settings.components.HijriCalendarOffsetSlider
 import me.thanish.prayers.routes.settings.components.SelectCityDropdown
 import me.thanish.prayers.routes.settings.components.SelectMethodDropdown
-import me.thanish.prayers.routes.settings.components.SelectOffsetSlider
 import me.thanish.prayers.routes.settings.components.SelectOffsetToggle
 import me.thanish.prayers.routes.settings.components.SettingsSectionWithTitle
 import me.thanish.prayers.routes.settings.components.TestNotificationButton
@@ -68,6 +69,7 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
     var city by remember { mutableStateOf(PrayerTimeCity.get(context)) }
     var method by remember { mutableStateOf(PrayerTimeMethod.get(context)) }
     var offset by remember { mutableStateOf(NotificationOffset.get(context)) }
+    var globalOffset by remember { mutableStateOf(GlobalPrayerOffset.get(context)) }
     var hijriOffset by remember { mutableStateOf(HijriCalendarOffset.get(context)) }
     var prayerOffsets by remember { mutableStateOf(PrayerNotificationOffsets.get(context)) }
 
@@ -95,6 +97,14 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
     val onOffsetChange = { selectedOffset: NotificationOffset ->
         offset = selectedOffset
         NotificationOffset.set(context, selectedOffset)
+        if (NotificationOffset.isEnabled(context)) {
+            SchedulerWorker.schedule(nav.context, method, city)
+        }
+    }
+
+    val onGlobalOffsetChange = { selectedOffset: GlobalPrayerOffset ->
+        globalOffset = selectedOffset
+        GlobalPrayerOffset.set(context, selectedOffset)
         if (NotificationOffset.isEnabled(context)) {
             SchedulerWorker.schedule(nav.context, method, city)
         }
@@ -139,6 +149,8 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
         onMethodChange,
         offset,
         onOffsetChange,
+        globalOffset,
+        onGlobalOffsetChange,
         hijriOffset,
         onHijriOffsetChange,
         prayerOffsets,
@@ -156,6 +168,8 @@ fun SettingsRouteView(
     onMethodChange: (PrayerTimeMethod) -> Unit,
     offset: NotificationOffset,
     onOffsetChange: (NotificationOffset) -> Unit,
+    globalOffset: GlobalPrayerOffset,
+    onGlobalOffsetChange: (GlobalPrayerOffset) -> Unit,
     hijriOffset: HijriCalendarOffset,
     onHijriOffsetChange: (HijriCalendarOffset) -> Unit,
     prayerOffsets: PrayerNotificationOffsets,
@@ -166,7 +180,7 @@ fun SettingsRouteView(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(32.dp)
+            .padding(start = 20.dp, end = 10.dp, top = 16.dp, bottom = 16.dp)
             .verticalScroll(rememberScrollState())
     ) {
         SettingsSectionWithTitle(
@@ -182,11 +196,12 @@ fun SettingsRouteView(
             descriptionText = stringResource(R.string.route_settings_section_notifications_details),
         ) {
             SelectOffsetToggle(offset, onOffsetChange)
-            SelectOffsetSlider(offset, onOffsetChange)
+            GlobalPrayerOffsetSlider(globalOffset, onGlobalOffsetChange)
             AdvancedNotificationSettings(
                 enabled = offset.isEnabled(),
                 offsets = prayerOffsets,
-                onOffsetChange = onPrayerOffsetChange
+                onOffsetChange = onPrayerOffsetChange,
+                globalOffset = globalOffset.offset
             )
         }
 
@@ -216,11 +231,13 @@ fun SettingsRoutePreview() {
     val city = PrayerTimeCity.colombo
     val method = PrayerTimeMethod.acju
     val offset = NotificationOffset(10)
+    val globalOffset = GlobalPrayerOffset(0)
     val hijriOffset = HijriCalendarOffset(0)
     val prayerOffsets = PrayerNotificationOffsets()
     val onCityChange: (PrayerTimeCity) -> Unit = {}
     val onMethodChange: (PrayerTimeMethod) -> Unit = {}
     val onOffsetChange: (NotificationOffset) -> Unit = {}
+    val onGlobalOffsetChange: (GlobalPrayerOffset) -> Unit = {}
     val onHijriOffsetChange: (HijriCalendarOffset) -> Unit = {}
     val onPrayerOffsetChange: (PrayerTimeType, Int) -> Unit = { _, _ -> }
     val onTestNotification: (Long) -> Unit = {}
@@ -234,6 +251,8 @@ fun SettingsRoutePreview() {
                 onMethodChange,
                 offset,
                 onOffsetChange,
+                globalOffset,
+                onGlobalOffsetChange,
                 hijriOffset,
                 onHijriOffsetChange,
                 prayerOffsets,

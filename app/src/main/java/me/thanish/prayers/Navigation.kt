@@ -18,7 +18,7 @@ fun Navigation() {
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        bottomBar = { BottomBar(nav) },
+        bottomBar = { BottomBar(nav) }
     ) { innerPadding ->
         val modifier = Modifier.padding(innerPadding)
 

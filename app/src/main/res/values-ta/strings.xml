@@ -39,11 +39,13 @@
     <string name="route_home_title">தொழுகைகள்</string>
     <string name="next_prayer_widget_name">அடுத்த தொழுகை</string>
     <string name="next_prayer_widget_title">அடுத்த தொழுகை நேரம்</string>
+    <string name="all_prayers_widget_name">அனைத்து தொழுகை நேரங்கள்</string>
     <string name="prayers_time_until_hm">විනාඩි %dයි</string>
     <string name="prayers_time_until_m">%d நிமிடங்கள்</string>
     <string name="route_settings_open_website">https://prayertime.lk</string>
     <string name="route_settings_section_corrections">திருத்தங்கள்</string>
     <string name="hijri_calendar_offset_template">%s நாட்கள்</string>
     <string name="route_settings_notifications_before_adhan">ஜமாஅத்திற்கு முன் நிமிடங்கள்</string>
-    <string name="notification_body">அதான் %2$s, ஜமாஅத் 10 நிமிடங்களில்</string>
+    <string name="notification_body">%1$s தொழுகைக்கான நேரம் %2$s</string>
+    <string name="notification_expanded_title">ஜமாஅத் எதிர்பார்ப்பு</string>
 </resources>

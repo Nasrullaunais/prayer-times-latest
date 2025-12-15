@@ -3,8 +3,10 @@ package me.thanish.prayers.theme.components
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,8 +23,10 @@ import me.thanish.prayers.routes.routes
 fun BottomBar(nav: NavController) {
     NavigationBar(
         modifier = Modifier
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+            .clip(RoundedCornerShape(28.dp)),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        tonalElevation = 3.dp
     ) {
         routes
             .filter { it.type == RouteType.PRIMARY }
@@ -37,7 +41,14 @@ fun BottomBar(nav: NavController) {
                     icon = { Icon(routeIcon, contentDescription = routeText) },
                     label = { Text(routeText) },
                     selected = isCurrent,
-                    onClick = { nav.navigate(r.name) }
+                    onClick = { nav.navigate(r.name) },
+                    colors = NavigationBarItemDefaults.colors(
+                        indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                        selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 )
             }
     }

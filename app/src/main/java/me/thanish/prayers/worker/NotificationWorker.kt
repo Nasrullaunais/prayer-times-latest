@@ -11,6 +11,7 @@ import android.util.Log
 import androidx.core.app.AlarmManagerCompat
 import androidx.core.app.NotificationCompat
 import me.thanish.prayers.R
+import me.thanish.prayers.domain.GlobalPrayerOffset
 import me.thanish.prayers.domain.NotificationOffset
 import me.thanish.prayers.domain.PrayerNotificationOffsets
 import me.thanish.prayers.domain.PrayerTime
@@ -20,8 +21,8 @@ import me.thanish.prayers.domain.PrayerTimeType
 import java.time.LocalDateTime
 
 /**
- * Worker to show a notification before Iqamah time (which is 10 minutes after Adhan).
- * The notification shows at (Adhan + 10 mins - offset) and counts down to Iqamah time.
+ * Worker to show a notification with countdown to Iqamah time (10 minutes after Adhan).
+ * Uses Android's built-in chronometer for reliable countdown display.
  */
 class NotificationWorker : BroadcastReceiver() {
     /**
@@ -34,7 +35,7 @@ class NotificationWorker : BroadcastReceiver() {
     }
 
     /**
-     * Create a timer notification for a specific prayer time showing countdown to Iqamah
+     * Create a timer notification for a specific prayer time showing countdown
      */
     private fun doNotify(context: Context, prayerTime: PrayerTime) {
         if (!NotificationOffset.isEnabled(context)) {
@@ -42,15 +43,26 @@ class NotificationWorker : BroadcastReceiver() {
             return
         }
         if (PrayerTimeCity.get(context) != prayerTime.city) {
-            Log.i(TAG, "Notifications are for a different city")
+            Log.i(TAG, "Notifications are for a different city (expected: ${PrayerTimeCity.get(context)}, got: ${prayerTime.city})")
+            return
+        }
+        if (PrayerTimeMethod.get(context) != prayerTime.method) {
+            Log.i(TAG, "Notifications are for a different method (expected: ${PrayerTimeMethod.get(context)}, got: ${prayerTime.method})")
             return
         }
         Log.i(TAG, "Creating notification for prayer time: $prayerTime")
         val manager = context.getSystemService(NotificationManager::class.java)
         val notificationId = prayerTime.getEpochSeconds()
-        val iqamahTime = getIqamahTime(prayerTime)
-        val notificationExpiresIn = getNotificationExpireTime(iqamahTime)
-        if (notificationExpiresIn <= 0.toLong()) {
+
+        // Countdown until 10 minutes after prayer time (Iqamah)
+        val iqamahTime = prayerTime.getEpochMilli() + (10 * 60 * 1000L)
+
+        // Auto-dismiss after 10 minutes when countdown reaches zero
+        // This prevents countdown from going negative and showing forever
+        val dismissTime = iqamahTime
+        val notificationExpireMs = dismissTime - System.currentTimeMillis()
+
+        if (notificationExpireMs <= 0) {
             Log.i(TAG, "Notification already expired. Ignoring it.")
             return
         }
@@ -61,12 +73,23 @@ class NotificationWorker : BroadcastReceiver() {
 
         val notificationBuilder = NotificationCompat.Builder(context, CH_ID)
             .setUsesChronometer(true)
+            .setChronometerCountDown(true)
             .setShowWhen(true)
             .setWhen(iqamahTime)
-            .setTimeoutAfter(notificationExpiresIn)
+            .setTimeoutAfter(notificationExpireMs)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(context.getString(R.string.notification_title, prayerTime.type.getLabel(context)))
-            .setContentText(context.getString(R.string.notification_body, prayerTime.type.getLabel(context), prayerTimeString))
+            .setContentText("Countdown to Iqamah")
+            .setSubText(prayerTimeString)
+            .setStyle(NotificationCompat.BigTextStyle()
+                .bigText(context.getString(R.string.notification_body, prayerTime.type.getLabel(context), prayerTimeString))
+                .setBigContentTitle(context.getString(R.string.notification_title, prayerTime.type.getLabel(context)))
+                .setSummaryText(context.getString(R.string.notification_expanded_title))
+            )
+            .setOngoing(false)
+            .setOnlyAlertOnce(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
 
         manager.notify(notificationId, notificationBuilder.build())
     }
@@ -113,6 +136,46 @@ class NotificationWorker : BroadcastReceiver() {
         }
 
         /**
+         * Cancel all scheduled prayer notifications and clear active notifications.
+         * This should be called before rescheduling to prevent duplicate notifications.
+         *
+         * This is especially important when user changes prayer calculation method or city,
+         * as the old scheduled alarms with different prayer times need to be cancelled.
+         */
+        fun cancelAll(context: Context) {
+            Log.i(TAG, "Cancelling all scheduled prayer notifications")
+            val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
+            val notificationManager = context.getSystemService(NotificationManager::class.java)
+
+            // Get all possible enum values
+            val methods = PrayerTimeMethod.entries
+            val cities = PrayerTimeCity.entries
+
+            // Cancel pending alarms for all method/city combinations
+            // We need to do this because when user changes method or city,
+            // the old alarms (with different prayer times) are still scheduled
+            for (method in methods) {
+                for (city in cities) {
+                    try {
+                        // Cancel future prayer times (next 20 prayers should be enough)
+                        val futurePrayerTimes = PrayerTime.getNext(context, method, city, 20)
+                        futurePrayerTimes.forEach { prayerTime ->
+                            val intent = buildIntent(context, prayerTime)
+                            alarmManager.cancel(intent)
+                        }
+                    } catch (e: Exception) {
+                        // Some combinations might not be valid, just skip them
+                        Log.w(TAG, "Error cancelling alarms for $method, $city", e)
+                    }
+                }
+            }
+
+            // Clear all active notifications
+            notificationManager.cancelAll()
+            Log.i(TAG, "All scheduled alarms and active notifications cancelled")
+        }
+
+        /**
          * Schedule a test notification for a testing prayer time.
          * Only used for testing scheduling notifications.
          */
@@ -145,39 +208,26 @@ class NotificationWorker : BroadcastReceiver() {
 
         /**
          * Helper function to get the notification time for a prayer.
-         * Notification time = Adhan time + IQAMAH_OFFSET - user's offset setting - prayer-specific offset
+         * Notification time = Prayer time + global offset + prayer-specific offset
+         * Global offset: -10 to +10 minutes (negative = before, positive = after)
+         * Prayer-specific offset: -30 to +30 for Fajr, -10 to +10 for others
          */
         private fun getNotificationTime(context: Context, prayerTime: PrayerTime): Long {
-            val offset = NotificationOffset.get(context)
+            val globalOffset = GlobalPrayerOffset.get(context)
             val prayerOffsets = PrayerNotificationOffsets.get(context)
             val prayerSpecificOffset = prayerOffsets.getOffset(prayerTime.type)
 
-            // Base time is: Adhan + IQAMAH_OFFSET - global offset - prayer-specific offset (in minutes)
-            val timestamp = prayerTime.getEpochMilli() + offset.getMilli() - (prayerSpecificOffset * 60 * 1000L)
+            // Calculate total offset in milliseconds
+            val totalOffsetMs = (globalOffset.offset + prayerSpecificOffset) * 60 * 1000L
+
+            // Notification time = Prayer time + total offset
+            val timestamp = prayerTime.getEpochMilli() + totalOffsetMs
+
+            // If time is in the past, schedule for 5 seconds from now
             if (timestamp < System.currentTimeMillis()) {
                 return System.currentTimeMillis() + 1000 * 5
             }
             return timestamp
-        }
-
-        /**
-         * Helper function to get Iqamah time (10 minutes after Adhan).
-         */
-        private fun getIqamahTime(prayerTime: PrayerTime): Long {
-            return prayerTime.getEpochMilli() + (NotificationOffset.IQAMAH_OFFSET_MINUTES * 60 * 1000L)
-        }
-
-        /**
-         * Helper function to get the expire time for the notification worker.
-         * Returns the duration until the notification expires in milliseconds.
-         * Notification expires at Iqamah time.
-         */
-        private fun getNotificationExpireTime(iqamahTime: Long): Long {
-            val currentTimestamp = System.currentTimeMillis()
-            if (iqamahTime <= currentTimestamp) {
-                return 0
-            }
-            return iqamahTime - currentTimestamp
         }
     }
 }

@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -118,9 +117,11 @@ fun MainRouteContent(
 
         // Navigation arrows at the bottom
         Spacer(modifier = Modifier.height(24.dp))
+
         Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 2.dp,
             modifier = Modifier.padding(bottom = 16.dp)
         ) {
             Row(
@@ -188,45 +189,46 @@ fun PrayerTimeCard(
     val isCurrentPrayer = prayerTime.isCurrentPrayer()
     val isNextPrayer = prayerTime.isNextPrayer(context)
 
-    val cardColors = when {
-        isCurrentPrayer -> CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-            contentColor = MaterialTheme.colorScheme.onSurface
-        )
-        isNextPrayer -> CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
-            contentColor = MaterialTheme.colorScheme.onSurface
-        )
-        else -> CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+    // Material 3 expressive colors - vibrant and clear
+    val containerColor = when {
+        isNextPrayer -> MaterialTheme.colorScheme.primaryContainer
+        isCurrentPrayer -> MaterialTheme.colorScheme.secondaryContainer
+        else -> MaterialTheme.colorScheme.surfaceContainerHighest
     }
 
     val textColor = when {
-        isCurrentPrayer -> MaterialTheme.colorScheme.primary
-        isNextPrayer -> MaterialTheme.colorScheme.secondary
-        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+        isNextPrayer -> MaterialTheme.colorScheme.onPrimaryContainer
+        isCurrentPrayer -> MaterialTheme.colorScheme.onSecondaryContainer
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+
+    val elevation = when {
+        isNextPrayer -> 6.dp
+        isCurrentPrayer -> 2.dp
+        else -> 0.dp
     }
 
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
-        colors = cardColors,
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isCurrentPrayer || isNextPrayer) 4.dp else 1.dp)
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = containerColor
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = elevation
+        )
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 32.dp, horizontal = 12.dp)
+                .padding(vertical = 32.dp, horizontal = 16.dp)
         ) {
             Text(
                 text = prayerTime.type.getLabel(context),
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    fontWeight = if (isCurrentPrayer || isNextPrayer) FontWeight.SemiBold else FontWeight.Medium,
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontWeight = if (isNextPrayer) FontWeight.Bold else FontWeight.Medium,
                     letterSpacing = 0.5.sp,
                     color = textColor.copy(alpha = 0.9f)
                 ),
@@ -235,10 +237,8 @@ fun PrayerTimeCard(
 
             Text(
                 text = formatTime12Hour(prayerTime),
-                style = TextStyle(
-                    fontSize = 26.sp,
-                    fontWeight = if (isCurrentPrayer) FontWeight.Bold else FontWeight.SemiBold,
-                    letterSpacing = 0.sp,
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontWeight = if (isNextPrayer) FontWeight.Bold else FontWeight.SemiBold,
                     color = textColor
                 ),
                 textAlign = TextAlign.Center,

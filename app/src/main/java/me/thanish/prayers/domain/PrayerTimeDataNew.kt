@@ -37,10 +37,10 @@ internal class PrayerTimeDataNew(
     }
 
     /**
-     * Get the day-of-year index (0-based) for a given date
+     * Get the day-of-year index (1-based) for a given date
      */
     private fun getDayOfYearIndex(date: LocalDate): Int {
-        return date.dayOfYear - 1
+        return date.dayOfYear
     }
 
     /**

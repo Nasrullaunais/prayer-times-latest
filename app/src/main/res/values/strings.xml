@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Prayers</string>
-    <string name="notification_title">Time for %1$s</string>
+    <string name="notification_title">Time for %1$s Prayer</string>
     <string name="notification_channel_title">Prayer time</string>
     <string name="notification_channel_description">Notifies before Iqamah time for prayers</string>
     <string name="route_compass_name">Compass</string>
@@ -13,7 +13,7 @@
     <string name="route_settings_name">Settings</string>
     <string name="route_settings_city">City</string>
     <string name="route_settings_method">Method</string>
-    <string name="route_settings_notifications">Notify before iqamah</string>
+    <string name="route_settings_notifications">Notifications</string>
     <string name="route_settings_notifications_before_adhan">Minutes before iqamah</string>
     <string name="route_settings_hijri_calendar_offset_days">Hijri calendar offset</string>
     <string name="route_settings_test_notification">Test Notification</string>
@@ -46,5 +46,6 @@
     <string name="all_prayers_widget_name">All Prayer Times</string>
     <string name="prayers_time_until_hm">in %dh, %dmins</string>
     <string name="prayers_time_until_m">in %dmins</string>
-    <string name="notification_body">Adhan at %2$s, Iqamah in 10 mins</string>
+    <string name="notification_body">It\'s time for %1$s Prayer at %2$s</string>
+    <string name="notification_expanded_title">Iqamah countdown</string>
 </resources>

@@ -8,11 +8,8 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -40,9 +37,15 @@ import me.thanish.prayers.domain.PrayerTimeType
 fun PrayerOffsetSlider(
     prayerType: PrayerTimeType,
     offset: Int,
-    onOffsetChange: (Int) -> Unit
+    onOffsetChange: (Int) -> Unit,
+    globalOffset: Int
 ) {
     val context = LocalContext.current
+    val minOffset = PrayerNotificationOffsets.getMinOffset(prayerType)
+    val maxOffset = PrayerNotificationOffsets.getMaxOffset(prayerType)
+
+    // Calculate total offset (global + prayer-specific)
+    val totalOffset = globalOffset + offset
 
     Column(
         modifier = Modifier.padding(vertical = 4.dp)
@@ -66,8 +69,15 @@ fun PrayerOffsetSlider(
         Slider(
             value = offset.toFloat(),
             onValueChange = { onOffsetChange(it.toInt()) },
-            valueRange = PrayerNotificationOffsets.MIN_OFFSET.toFloat()..PrayerNotificationOffsets.MAX_OFFSET.toFloat(),
-            steps = (PrayerNotificationOffsets.MAX_OFFSET - PrayerNotificationOffsets.MIN_OFFSET - 1)
+            valueRange = minOffset.toFloat()..maxOffset.toFloat(),
+            steps = 0  // Remove dots from slider
+        )
+        // Helper text showing when notification will come
+        Text(
+            text = formatNotificationInfo(prayerType.getLabel(context), totalOffset),
+            fontSize = 11.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            modifier = Modifier.padding(top = 2.dp)
         )
     }
 }
@@ -76,7 +86,8 @@ fun PrayerOffsetSlider(
 fun AdvancedNotificationSettings(
     enabled: Boolean,
     offsets: PrayerNotificationOffsets,
-    onOffsetChange: (PrayerTimeType, Int) -> Unit
+    onOffsetChange: (PrayerTimeType, Int) -> Unit,
+    globalOffset: Int
 ) {
     var isExpanded by remember { mutableStateOf(false) }
 
@@ -86,7 +97,7 @@ fun AdvancedNotificationSettings(
         ) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column {
@@ -105,10 +116,17 @@ fun AdvancedNotificationSettings(
                                 color = MaterialTheme.colorScheme.primary,
                             )
                             Text(
-                                text = "Adjust notification time for each prayer",
+                                text = "Fine-tune notification timing for each prayer",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(top = 2.dp)
+                            )
+                            Text(
+                                text = "• Negative (−): Notify before prayer time\n• Positive (+): Notify after prayer time",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                modifier = Modifier.padding(top = 4.dp),
+                                lineHeight = 14.sp
                             )
                         }
                         Icon(
@@ -130,27 +148,32 @@ fun AdvancedNotificationSettings(
                             PrayerOffsetSlider(
                                 prayerType = PrayerTimeType.fajr,
                                 offset = offsets.fajr,
-                                onOffsetChange = { onOffsetChange(PrayerTimeType.fajr, it) }
+                                onOffsetChange = { onOffsetChange(PrayerTimeType.fajr, it) },
+                                globalOffset = globalOffset
                             )
                             PrayerOffsetSlider(
                                 prayerType = PrayerTimeType.dhohr,
                                 offset = offsets.dhohr,
-                                onOffsetChange = { onOffsetChange(PrayerTimeType.dhohr, it) }
+                                onOffsetChange = { onOffsetChange(PrayerTimeType.dhohr, it) },
+                                globalOffset = globalOffset
                             )
                             PrayerOffsetSlider(
                                 prayerType = PrayerTimeType.asr,
                                 offset = offsets.asr,
-                                onOffsetChange = { onOffsetChange(PrayerTimeType.asr, it) }
+                                onOffsetChange = { onOffsetChange(PrayerTimeType.asr, it) },
+                                globalOffset = globalOffset
                             )
                             PrayerOffsetSlider(
                                 prayerType = PrayerTimeType.maghrib,
                                 offset = offsets.maghrib,
-                                onOffsetChange = { onOffsetChange(PrayerTimeType.maghrib, it) }
+                                onOffsetChange = { onOffsetChange(PrayerTimeType.maghrib, it) },
+                                globalOffset = globalOffset
                             )
                             PrayerOffsetSlider(
                                 prayerType = PrayerTimeType.isha,
                                 offset = offsets.isha,
-                                onOffsetChange = { onOffsetChange(PrayerTimeType.isha, it) }
+                                onOffsetChange = { onOffsetChange(PrayerTimeType.isha, it) },
+                                globalOffset = globalOffset
                             )
                         }
                     }
@@ -168,3 +191,10 @@ private fun formatOffset(offset: Int): String {
     }
 }
 
+private fun formatNotificationInfo(prayerName: String, offset: Int): String {
+    return when {
+        offset < 0 -> "Notification will come ${-offset} min before $prayerName time"
+        offset > 0 -> "Notification will come $offset min after $prayerName time"
+        else -> "Notification will come at $prayerName time"
+    }
+}

@@ -2,7 +2,6 @@ package me.thanish.prayers.worker
 
 import android.content.Context
 import android.util.Log
-import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -15,14 +14,14 @@ import me.thanish.prayers.domain.PrayerTimeMethod
 import java.util.concurrent.TimeUnit
 
 /**
- * Worker to schedule notifications for prayer times
- * This worker runs every hour to schedule notifications for the next N prayers
+ * Worker to schedule notifications for prayer times.
+ * Runs every 6 hours to ensure upcoming prayers are always scheduled.
  */
 class SchedulerWorker(context: Context, workerParams: WorkerParameters) :
     Worker(context, workerParams) {
 
     /**
-     * Runs approximately every hour to schedule notifications
+     * Runs periodically to schedule notifications
      */
     override fun doWork(): Result {
         try {
@@ -30,7 +29,7 @@ class SchedulerWorker(context: Context, workerParams: WorkerParameters) :
             val city = PrayerTimeCity.get(applicationContext)
             schedule(applicationContext, method, city)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e(TAG, "Error scheduling notifications", e)
             return Result.failure()
         }
         return Result.success()
@@ -38,23 +37,23 @@ class SchedulerWorker(context: Context, workerParams: WorkerParameters) :
 
     companion object {
         private const val TAG = "SchedulerWorker"
-        private const val PRAYERS_TO_SCHEDULE = 10
+        private const val PRAYERS_TO_SCHEDULE = 15 // Schedule more prayers ahead
 
         /**
-         * Initialize the scheduler worker to run every hour
+         * Initialize the scheduler worker to run every 6 hours
          */
         fun initialize(context: Context) {
             val request =
-                PeriodicWorkRequestBuilder<SchedulerWorker>(repeatInterval = 1, TimeUnit.HOURS)
-                    .setConstraints(Constraints(requiresDeviceIdle = true))
+                PeriodicWorkRequestBuilder<SchedulerWorker>(repeatInterval = 6, TimeUnit.HOURS)
                     .build()
-            // Cancel and re-enqueue the work if it already exists
+
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 uniqueWorkName = TAG,
-                existingPeriodicWorkPolicy = ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
+                existingPeriodicWorkPolicy = ExistingPeriodicWorkPolicy.KEEP,
                 request = request
             )
-            // Immediately schedule notifications for next N prayers
+
+            // Immediately schedule notifications for upcoming prayers
             schedule(context, PrayerTimeMethod.get(context), PrayerTimeCity.get(context))
         }
 
@@ -67,6 +66,12 @@ class SchedulerWorker(context: Context, workerParams: WorkerParameters) :
                 return
             }
             Log.i(TAG, "Scheduling notifications for next $PRAYERS_TO_SCHEDULE prayers")
+
+            // Cancel all existing scheduled alarms and active notifications first
+            // This prevents duplicate notifications when settings change
+            NotificationWorker.cancelAll(context)
+
+            // Schedule new notifications
             PrayerTime.getNext(context, method, city, PRAYERS_TO_SCHEDULE)
                 .filter { t -> t.type.shouldNotify() }
                 .forEach { t -> NotificationWorker.schedule(context, t) }
