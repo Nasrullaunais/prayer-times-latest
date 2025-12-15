@@ -92,6 +92,14 @@ data class PrayerTime(
         const val ACTIVE_DURATION_SECONDS: Long = 30 * 60
 
         /**
+         * Simple cache for getNext() results to avoid regenerating same list multiple times.
+         * Cache key: "method|city|count|fromMinute"
+         * Cache invalidates every minute (sufficient for prayer times)
+         */
+        @Volatile
+        private var cachedNextPrayers: Pair<String, List<PrayerTime>>? = null
+
+        /**
          * fromStringId creates a prayer time from a string id.
          */
         fun fromStringId(id: String): PrayerTime? {
@@ -118,6 +126,7 @@ data class PrayerTime(
 
         /**
          * getNext returns the next N prayer times starting from the given datetime.
+         * Results are cached per minute to avoid redundant calculations during bulk operations.
          */
         fun getNext(
             context: Context,
@@ -126,6 +135,18 @@ data class PrayerTime(
             count: Int,
             from: LocalDateTime = LocalDateTime.now()
         ): List<PrayerTime> {
+            // Create cache key (minute-level precision is sufficient for prayer times)
+            val fromMinute = from.withSecond(0).withNano(0)
+            val cacheKey = "$method|$city|$count|$fromMinute"
+
+            // Check cache
+            cachedNextPrayers?.let { (key, prayers) ->
+                if (key == cacheKey) {
+                    return prayers
+                }
+            }
+
+            // Generate prayer list
             val list = mutableListOf<PrayerTime>()
             var date = from.toLocalDate()
             while (list.size < count) {
@@ -138,7 +159,13 @@ data class PrayerTime(
                 }
                 date = date.plusDays(1)
             }
-            return list.take(count)
+
+            val result = list.take(count)
+
+            // Cache the result
+            cachedNextPrayers = Pair(cacheKey, result)
+
+            return result
         }
     }
 }

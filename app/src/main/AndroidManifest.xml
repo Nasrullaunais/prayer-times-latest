@@ -25,6 +25,14 @@
         </receiver>
 
         <receiver
+            android:name=".worker.NotificationDismissReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="me.thanish.prayers.DISMISS_NOTIFICATION" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".worker.BootReceiver"
             android:exported="true">
             <intent-filter>

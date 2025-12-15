@@ -1,6 +1,7 @@
 package me.thanish.prayers.routes.home.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,15 +22,23 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -57,7 +66,7 @@ val INITIAL_PAGE_DATE: LocalDate = LocalDate.of(2025, 1, 1)
 /**
  * Maximum page date is the latest date you can view.
  */
-val MAXIMUM_PAGE_DATE: LocalDate = LocalDate.of(2025, 12, 31)
+val MAXIMUM_PAGE_DATE: LocalDate = LocalDate.of(2026, 12, 31)
 
 @Composable
 fun MainRouteContent(
@@ -76,6 +85,7 @@ fun MainRouteContent(
     val coroutineScope = rememberCoroutineScope()
     val todayPage = ChronoUnit.DAYS.between(INITIAL_PAGE_DATE, LocalDate.now()).toInt()
     val isNotToday = pagerState.currentPage != todayPage
+    var showDatePicker by remember { mutableStateOf(false) }
 
     LaunchedEffect(pagerState.currentPage) {
         val scrolledPage = INITIAL_PAGE_DATE.plusDays(pagerState.currentPage.toLong())
@@ -150,7 +160,9 @@ fun MainRouteContent(
                     text = "Swipe to change day",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 8.dp)
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp)
+                        .clickable { showDatePicker = true }
                 )
 
                 IconButton(
@@ -206,6 +218,21 @@ fun MainRouteContent(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+    }
+
+    // Date picker dialog
+    if (showDatePicker) {
+        DatePickerDialog(
+            initialDate = INITIAL_PAGE_DATE.plusDays(pagerState.currentPage.toLong()),
+            onDateSelected = { selectedDate ->
+                val selectedPage = ChronoUnit.DAYS.between(INITIAL_PAGE_DATE, selectedDate).toInt()
+                coroutineScope.launch {
+                    pagerState.animateScrollToPage(selectedPage.coerceIn(0, maximumPage - 1))
+                }
+                showDatePicker = false
+            },
+            onDismiss = { showDatePicker = false }
+        )
     }
 }
 
@@ -337,6 +364,49 @@ fun PrayerTimeCard(
 fun formatTime12Hour(prayerTime: PrayerTime): String {
     val formatter = DateTimeFormatter.ofPattern("h:mm a")
     return prayerTime.time.toLocalTime().format(formatter)
+}
+
+/**
+ * Date picker dialog for selecting a specific date
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DatePickerDialog(
+    initialDate: LocalDate,
+    onDateSelected: (LocalDate) -> Unit,
+    onDismiss: () -> Unit
+) {
+    // Convert LocalDate to epoch milliseconds for DatePicker
+    val initialDateMillis = initialDate.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = initialDateMillis
+    )
+
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        val selectedDate = java.time.Instant.ofEpochMilli(millis)
+                            .atZone(java.time.ZoneId.systemDefault())
+                            .toLocalDate()
+                        onDateSelected(selectedDate)
+                    }
+                }
+            ) {
+                Text("OK")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    ) {
+        DatePicker(state = datePickerState)
+    }
 }
 
 @Composable

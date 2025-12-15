@@ -41,6 +41,7 @@
     <string name="route_home_method_label">ක්‍රමවේදය: %s</string>
     <string name="notification_permission_title">යාඥා වේලාවන් සමඟ යාවත්කාලීනව සිටින්න</string>
     <string name="notification_permission_message">දවස පුරා යාඥා වේලාවන් සඳහා කාලෝචිත සිහිකැඳවීම් ලබා ගන්න. සෑම යාඥා වේලාවකටම පෙර අපි ඔබට දැනුම් දෙන්නෙමු එබැවින් ඔබට කිසිදු යාඥාවක් මග හැරෙන්නේ නැත.</string>
+    <string name="notification_permission_location">ඔබේ ප්‍රදේශය සඳහා වඩාත් නිවැරදි යාඥා වේලාවන් ස්වයංක්‍රීයව සැකසීමට අපට ඔබේ ස්ථානය අවශ්‍ය වේ.</string>
     <string name="notification_permission_enable">දැනුම්දීම් සක්‍රීය කරන්න</string>
     <string name="notification_permission_later">පසුව</string>
     <string name="next_prayer_widget_name">මීළඟ යාඥා</string>

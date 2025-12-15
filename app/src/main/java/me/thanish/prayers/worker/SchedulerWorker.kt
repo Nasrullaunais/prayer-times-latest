@@ -37,7 +37,7 @@ class SchedulerWorker(context: Context, workerParams: WorkerParameters) :
 
     companion object {
         private const val TAG = "SchedulerWorker"
-        private const val PRAYERS_TO_SCHEDULE = 15 // Schedule more prayers ahead
+        private const val PRAYERS_TO_SCHEDULE = 180 // Schedule 30 days ahead (6 prayers/day * 30 days)
 
         /**
          * Initialize the scheduler worker to run every 6 hours

@@ -1,12 +1,18 @@
 package me.thanish.prayers
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import me.thanish.prayers.domain.LocationBasedCity
+import me.thanish.prayers.domain.PrayerTimeCity
+import me.thanish.prayers.domain.PrayerTimeMethod
 import me.thanish.prayers.theme.PrayersTheme
 import me.thanish.prayers.worker.NotificationWorker
 import me.thanish.prayers.worker.SchedulerWorker
@@ -27,9 +33,60 @@ class MainActivity : ComponentActivity() {
             NotificationWorker.initialize(applicationContext)
         }
 
+        // Detect location and set city if using ACJU method
+        detectAndSetLocationBasedCity()
+
         setContent {
             PrayersTheme {
                 Navigation()
+            }
+        }
+    }
+
+    /**
+     * Detects user's location and sets the nearest city if ACJU method is selected.
+     * Only runs if location permission is granted.
+     * Reschedules notifications if city changes.
+     */
+    private fun detectAndSetLocationBasedCity() {
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                // Only update city if using ACJU method
+                val currentMethod = PrayerTimeMethod.get(applicationContext)
+                if (currentMethod != PrayerTimeMethod.acju) {
+                    return@launch
+                }
+
+                // Check if location permission is granted
+                val hasLocationPermission = ContextCompat.checkSelfPermission(
+                    applicationContext,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+
+                if (hasLocationPermission) {
+                    // Get current city before detection
+                    val currentCity = PrayerTimeCity.get(applicationContext)
+
+                    // Detect nearest city based on location
+                    val nearestCity = LocationBasedCity.detectNearestCity(applicationContext)
+
+                    // Only update and reschedule if city actually changed
+                    if (nearestCity != currentCity) {
+                        // Update the city setting
+                        PrayerTimeCity.set(applicationContext, nearestCity)
+
+                        // Reschedule notifications with new city if notifications are enabled
+                        if (me.thanish.prayers.domain.NotificationOffset.isEnabled(applicationContext)) {
+                            me.thanish.prayers.worker.SchedulerWorker.schedule(
+                                applicationContext,
+                                currentMethod,
+                                nearestCity
+                            )
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                // If anything goes wrong, silently fail - user can set city manually
             }
         }
     }

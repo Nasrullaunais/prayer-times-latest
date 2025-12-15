@@ -141,10 +141,19 @@ fun NotificationPermissionDialog(
         }
     }
 
-    // Request permission when user clicks "Enable Notifications"
-    if (requestPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    // Request permissions when user clicks "Enable Notifications"
+    if (requestPermission) {
+        val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            arrayOf(
+                Manifest.permission.POST_NOTIFICATIONS,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        } else {
+            arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+
         RequestPermission(
-            requestedPermissions = arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+            requestedPermissions = permissions,
             handleSuccess = {
                 // Permission granted, enable notifications with default settings
                 NotificationOffset.set(context, true)
