@@ -335,11 +335,11 @@ fun PrayerTimeCard(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 32.dp, horizontal = 16.dp)
+                .padding(vertical = 25.dp, horizontal = 16.dp)
         ) {
             Text(
                 text = prayerLabel,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = if (isNextPrayer) FontWeight.Bold else FontWeight.Medium,
                 letterSpacing = 0.5.sp,
                 color = textColor.copy(alpha = 0.9f),

@@ -3,7 +3,6 @@ package me.thanish.prayers.domain
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.firstOrNull
@@ -49,6 +48,25 @@ fun setBooleanSync(context: Context, key: Preferences.Key<Boolean>, value: Boole
  * getBooleanSync returns the boolean value stored on device for the given key.
  */
 fun getBooleanSync(context: Context, key: Preferences.Key<Boolean>, default: Boolean): Boolean {
+    return runBlocking {
+        val flow = context.dataStore.data.map { it[key] ?: default }
+        flow.firstOrNull() ?: default
+    }
+}
+
+/**
+ * setLongSync stores the long value on device for the given key.
+ */
+fun setLongSync(context: Context, key: Preferences.Key<Long>, value: Long) {
+    runBlocking {
+        context.dataStore.edit { it[key] = value }
+    }
+}
+
+/**
+ * getLongSync returns the long value stored on device for the given key.
+ */
+fun getLongSync(context: Context, key: Preferences.Key<Long>, default: Long): Long {
     return runBlocking {
         val flow = context.dataStore.data.map { it[key] ?: default }
         flow.firstOrNull() ?: default

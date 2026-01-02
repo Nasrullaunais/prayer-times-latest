@@ -33,12 +33,12 @@ class WidgetUpdateWorker(
         private const val WORK_NAME = "WidgetUpdateWorker"
 
         /**
-         * Schedule periodic widget updates every 15 minutes.
+         * Schedule periodic widget updates every 10 minutes.
          * This ensures the widget shows the correct next prayer time.
          */
         fun schedulePeriodicUpdates(context: Context) {
             val updateRequest = PeriodicWorkRequestBuilder<WidgetUpdateWorker>(
-                repeatInterval = 15,
+                repeatInterval = 10,
                 repeatIntervalTimeUnit = TimeUnit.MINUTES
             ).build()
 

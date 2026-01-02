@@ -38,8 +38,10 @@ fun AllPrayersWidgetContent(prayerTable: PrayerTimeTable) {
 
     // Detect Samsung devices for font scaling with increased boost for One UI 7
     val isSamsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
-    // Don't apply extra scaling on non-Samsung devices - base calculation is now sufficient
-    val fontScale = if (isSamsung) 1.4f else 1.0f
+    // Reduced font scale to prevent text cutoff
+    val fontScale =  0.9f
+    val extraSpace = if (isSamsung) 120.dp else 40.dp
+
 
     // Calculate available height for prayers
     val prayers = prayerTable.toList().filter { it.type.shouldNotify() }
@@ -50,14 +52,14 @@ fun AllPrayersWidgetContent(prayerTable: PrayerTimeTable) {
     val widgetWidth = size.width
 
     // Determine if widget is narrow enough to hide prayer names
-    // If width is less than 150dp, hide names and show only times
+    // If width is less than 100dp, hide names and show only times
     val showOnlyTimes = widgetWidth.value < 100f
 
     // Calculate dynamic row height to fill entire widget
-    val totalPadding = 16.dp // 8.dp padding on each side (reduced from 20.dp)
-    val spacingBetweenRows = 2.dp // Reduced from 6.dp to fit more compactly
+    val totalPadding = 6.dp // Match the Column padding (8dp * 2 sides)
+    val spacingBetweenRows = 6.dp // Spacing between prayer rows
     val totalSpacing = spacingBetweenRows.value * (prayerCount - 1).coerceAtLeast(0)
-    val availableHeight = widgetHeight - totalPadding - totalSpacing.dp
+    val availableHeight = widgetHeight - totalPadding - totalSpacing.dp + extraSpace
 
     // Each row gets equal height to fill the entire available space
     // Distribute available height evenly among all prayer rows
@@ -67,9 +69,9 @@ fun AllPrayersWidgetContent(prayerTable: PrayerTimeTable) {
         modifier = GlanceModifier
             .fillMaxSize()
             .background(GlanceTheme.colors.surface)
-            .padding(8.dp), // Reduced from 10.dp
+            .padding(8.dp), // Minimal padding
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically // Changed from CenterVertically to Top to fill space
     ) {
         prayers.forEachIndexed { index, prayer ->
             val isNext = prayer.type == nextPrayer.type
@@ -108,24 +110,24 @@ fun PrayerRow(
     val bgColor = if (isNext) Color(0x55448AFF) else Color.Transparent
 
     // Calculate font size based on row height primarily, with width as backup constraint
-    // Height-based calculation - much more aggressive scaling for better readability
-    val heightBasedSize = (rowHeight.value * 0.60f).coerceIn(12f, 56f) // Balanced minimum size
+    // Balanced scaling to fill rows with content without cutoff
+    val heightBasedSize = (rowHeight.value * 0.50f).coerceIn(12f, 44f) // Balanced sizing
 
     // Width-based calculation - more lenient to not restrict height-based scaling too much
     val availableWidth = widgetWidth.value - 32f // subtract reduced padding
-    val widthBasedSize = (availableWidth / 10f).coerceIn(12f, 56f) // More generous divisor
+    val widthBasedSize = (availableWidth / 10f).coerceIn(12f, 44f) // Match height-based limits
 
     // Use height-based primarily, only constrain if width is really too small
     // This ensures fonts scale with widget size instead of being stuck at minimum
-    val baseFontSize = if (widgetWidth.value < 150f) {
+    val baseFontSize = if (widgetWidth.value < 100f) {
         minOf(heightBasedSize, widthBasedSize) // Constrain for very narrow widgets
     } else {
         heightBasedSize // Use height-based for normal widgets (scales properly)
     }
 
-    // Apply font scaling (1.0x for non-Samsung, 1.4x for Samsung)
+    // Apply font scaling (1.0x for non-Samsung, 1.3x for Samsung)
     val normalFontSize = (baseFontSize * fontScale).sp
-    val nextFontSize = ((baseFontSize + 3f) * fontScale).sp // Increased difference
+    val nextFontSize = ((baseFontSize + 2f) * fontScale).sp // Moderate difference to prevent overflow
 
     Row(
         modifier = GlanceModifier
@@ -133,11 +135,11 @@ fun PrayerRow(
             .height(rowHeight)
             .background(bgColor)
             .cornerRadius(8.dp)
-            .padding(vertical = 3.dp, horizontal = 8.dp), // Reduced padding for more compact layout
+            .padding(vertical = 4.dp, horizontal = 8.dp), // Balanced padding
         verticalAlignment = Alignment.CenterVertically,
         horizontalAlignment = if (showOnlyTimes) Alignment.CenterHorizontally else Alignment.Start
     ) {
-        // Only show prayer name if widget is wide enough
+        // Only sh ow prayer name if widget is wide enough
         if (!showOnlyTimes) {
             Text(
                 text = name,

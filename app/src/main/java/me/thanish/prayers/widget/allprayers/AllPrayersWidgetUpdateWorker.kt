@@ -32,11 +32,11 @@ class AllPrayersWidgetUpdateWorker(
         private const val WORK_NAME = "AllPrayersWidgetUpdateWorker"
 
         /**
-         * Schedule periodic widget updates every 15 minutes.
+         * Schedule periodic widget updates every 10minutes.
          */
         fun schedulePeriodicUpdates(context: Context) {
             val updateRequest = PeriodicWorkRequestBuilder<AllPrayersWidgetUpdateWorker>(
-                repeatInterval = 15,
+                repeatInterval = 10,
                 repeatIntervalTimeUnit = TimeUnit.MINUTES
             ).build()
 
