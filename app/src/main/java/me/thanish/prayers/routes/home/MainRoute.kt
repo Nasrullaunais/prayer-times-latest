@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.outlined.DateRange
@@ -74,16 +72,22 @@ fun MainRouteView(
     modifier: Modifier = Modifier
 ) {
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxSize()
+        ) {
             MainRouteHeading(date)
-            Spacer(modifier = Modifier.height(24.dp))
-            MainRouteContent(method, city, date, onDateChange)
+            Spacer(modifier = Modifier.height(32.dp))
+            MainRouteContent(
+                method = method,
+                city = city,
+                initialDate = date,
+                onDateChange = onDateChange,
+                modifier = Modifier.weight(1f) // Fill remaining space dynamically
+            )
         }
     }
 }

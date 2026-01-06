@@ -43,7 +43,7 @@ fun CurrentHeading(onHeadingChanged: (Float, Int) -> Unit) {
                 if (SensorManager.getRotationMatrix(rotation, null, gravity, magnetic)) {
                     SensorManager.getOrientation(rotation, orientation)
                     onHeadingChanged(
-                        2 * PI.toFloat() - normalizeAngle(orientation[0]),
+                        normalizeAngle(orientation[0]),
                         minOf(priority[0], priority[1])
                     )
                 }

@@ -1,6 +1,9 @@
 package me.thanish.prayers.theme.components
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,10 +26,11 @@ import me.thanish.prayers.routes.routes
 fun BottomBar(nav: NavController) {
     NavigationBar(
         modifier = Modifier
+            .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
             .clip(RoundedCornerShape(28.dp)),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 3.dp
+        tonalElevation = 6.dp
     ) {
         routes
             .filter { it.type == RouteType.PRIMARY }

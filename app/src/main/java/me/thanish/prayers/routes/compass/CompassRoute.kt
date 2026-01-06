@@ -20,8 +20,6 @@ import me.thanish.prayers.R
 import me.thanish.prayers.routes.RouteSpec
 import me.thanish.prayers.routes.RouteType
 import me.thanish.prayers.routes.compass.components.CurrentHeading
-import me.thanish.prayers.routes.compass.components.CurrentLocation
-import me.thanish.prayers.routes.compass.components.CurrentQibla
 import me.thanish.prayers.routes.compass.components.QiblaCompass
 import me.thanish.prayers.theme.PrayersTheme
 
@@ -43,18 +41,21 @@ val CompassRouteSpec = RouteSpec(
 
 /**
  * The main route with all the states and event handlers.
+ * Uses QiblaState singleton to avoid refetching location/qibla on every navigation.
  */
 @Composable
 fun CompassRoute(nav: NavController, modifier: Modifier = Modifier) {
     var heading by remember { mutableFloatStateOf(0f) }
     var priority by remember { mutableIntStateOf(0) }
-    var qibla by remember { mutableFloatStateOf(0f) }
 
+    // Only listen to heading changes - Qibla is fetched once at app launch
     CurrentHeading(onHeadingChanged = { newHeading, newPriority ->
         heading = newHeading
         priority = newPriority
     })
-    CurrentLocation(onLocationResult = { l -> qibla = CurrentQibla.getQiblaDirection(l) ?: 0f })
+
+    // Get Qibla direction from singleton state (already calculated at app launch)
+    val qibla = QiblaState.qiblaDirection
 
     CompassRouteView(qibla, heading, priority, modifier)
 }

@@ -19,29 +19,25 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.text.FontFamily
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
+import me.thanish.prayers.R
 import me.thanish.prayers.domain.PrayerTime
 import me.thanish.prayers.domain.PrayerTimeTable
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun AllPrayersWidgetContent(prayerTable: PrayerTimeTable) {
+fun AllPrayersWidgetContent(prayerTable: PrayerTimeTable, providedSize: androidx.compose.ui.unit.DpSize) {
     val context = LocalContext.current
-    val size = LocalSize.current
+    val size = providedSize
     val formatter = DateTimeFormatter.ofPattern("h:mm a")
 
     // Get next prayer for highlighting
     val nextPrayer = PrayerTime.getNextPrayer(context, prayerTable.method, prayerTable.city)
-
-    // Detect Samsung devices for font scaling with increased boost for One UI 7
-    val isSamsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
-    // Reduced font scale to prevent text cutoff
-    val fontScale =  0.9f
-    val extraSpace = if (isSamsung) 120.dp else 40.dp
-
 
     // Calculate available height for prayers
     val prayers = prayerTable.toList().filter { it.type.shouldNotify() }
@@ -52,26 +48,23 @@ fun AllPrayersWidgetContent(prayerTable: PrayerTimeTable) {
     val widgetWidth = size.width
 
     // Determine if widget is narrow enough to hide prayer names
-    // If width is less than 100dp, hide names and show only times
     val showOnlyTimes = widgetWidth.value < 100f
 
-    // Calculate dynamic row height to fill entire widget
-    val totalPadding = 6.dp // Match the Column padding (8dp * 2 sides)
-    val spacingBetweenRows = 6.dp // Spacing between prayer rows
-    val totalSpacing = spacingBetweenRows.value * (prayerCount - 1).coerceAtLeast(0)
-    val availableHeight = widgetHeight - totalPadding - totalSpacing.dp + extraSpace
+    // Elegant padding with breathing room
+    val containerPadding = 8.dp
+    val totalContainerPadding = containerPadding * 2
 
-    // Each row gets equal height to fill the entire available space
-    // Distribute available height evenly among all prayer rows
+    // Each row gets proportional height after padding
+    val availableHeight = widgetHeight - totalContainerPadding
     val rowHeight = if (prayerCount > 0) (availableHeight.value / prayerCount).dp else 0.dp
 
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
             .background(GlanceTheme.colors.surface)
-            .padding(8.dp), // Minimal padding
+            .padding(containerPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalAlignment = Alignment.CenterVertically // Changed from CenterVertically to Top to fill space
+        verticalAlignment = Alignment.CenterVertically
     ) {
         prayers.forEachIndexed { index, prayer ->
             val isNext = prayer.type == nextPrayer.type
@@ -82,15 +75,10 @@ fun AllPrayersWidgetContent(prayerTable: PrayerTimeTable) {
                 time = timeString,
                 isNext = isNext,
                 rowHeight = rowHeight,
+                widgetHeight = widgetHeight,
                 widgetWidth = widgetWidth,
-                fontScale = fontScale,
                 showOnlyTimes = showOnlyTimes
             )
-
-            // Add spacing between rows (except after the last row)
-            if (index < prayers.size - 1) {
-                Spacer(GlanceModifier.height(spacingBetweenRows))
-            }
         }
     }
 
@@ -102,51 +90,66 @@ fun PrayerRow(
     time: String,
     isNext: Boolean,
     rowHeight: androidx.compose.ui.unit.Dp,
+    widgetHeight: androidx.compose.ui.unit.Dp,
     widgetWidth: androidx.compose.ui.unit.Dp,
-    fontScale: Float,
     showOnlyTimes: Boolean
 ) {
-    // More expressive glassmorphism colors with stronger highlighting for next prayer
-    val bgColor = if (isNext) Color(0x55448AFF) else Color.Transparent
-
-    // Calculate font size based on row height primarily, with width as backup constraint
-    // Balanced scaling to fill rows with content without cutoff
-    val heightBasedSize = (rowHeight.value * 0.50f).coerceIn(12f, 44f) // Balanced sizing
-
-    // Width-based calculation - more lenient to not restrict height-based scaling too much
-    val availableWidth = widgetWidth.value - 32f // subtract reduced padding
-    val widthBasedSize = (availableWidth / 10f).coerceIn(12f, 44f) // Match height-based limits
-
-    // Use height-based primarily, only constrain if width is really too small
-    // This ensures fonts scale with widget size instead of being stuck at minimum
-    val baseFontSize = if (widgetWidth.value < 100f) {
-        minOf(heightBasedSize, widthBasedSize) // Constrain for very narrow widgets
+    // Modern, elegant design with subtle highlighting for next prayer
+    val bgColor = if (isNext) {
+        Color(0x40448AFF) // Subtle blue highlight
     } else {
-        heightBasedSize // Use height-based for normal widgets (scales properly)
+        Color.Transparent
     }
 
-    // Apply font scaling (1.0x for non-Samsung, 1.3x for Samsung)
-    val normalFontSize = (baseFontSize * fontScale).sp
-    val nextFontSize = ((baseFontSize + 2f) * fontScale).sp // Moderate difference to prevent overflow
+    // Elegant border accent for next prayer
+    val accentColor = if (isNext) {
+        Color(0xFF448AFF)
+    } else {
+        Color.Transparent
+    }
+
+    // Refined font scaling - reduced by ~20% for more elegant appearance
+    val heightBasedSize = (rowHeight.value * 0.38f).coerceIn(10f, 48f)
+    val availableWidth = widgetWidth.value - 28f
+    val widthBasedSize = (availableWidth / 10f).coerceIn(10f, 48f)
+    val baseFontSize = minOf(heightBasedSize, widthBasedSize)
+
+    // More modest font sizes for elegance
+    val normalFontSize = baseFontSize.sp
+    val nextFontSize = (baseFontSize + 1.5f).coerceAtMost(50f).sp
 
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
             .height(rowHeight)
             .background(bgColor)
-            .cornerRadius(8.dp)
-            .padding(vertical = 4.dp, horizontal = 8.dp), // Balanced padding
+            .cornerRadius(
+                if (isNext) {
+                    (rowHeight.value * 0.2f).dp.coerceAtMost(16.dp)
+                } else {
+                    (rowHeight.value * 0.12f).dp.coerceAtMost(12.dp)
+                }
+            )
+            .padding(
+                vertical = (rowHeight.value * 0.15f).dp.coerceAtLeast(2.dp).coerceAtMost(12.dp),
+                horizontal = (rowHeight.value * 0.18f).dp.coerceAtLeast(8.dp).coerceAtMost(14.dp)
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalAlignment = if (showOnlyTimes) Alignment.CenterHorizontally else Alignment.Start
     ) {
-        // Only sh ow prayer name if widget is wide enough
+        // Only show prayer name if widget is wide enough
         if (!showOnlyTimes) {
             Text(
                 text = name,
                 style = TextStyle(
                     fontSize = if (isNext) nextFontSize else normalFontSize,
                     fontWeight = if (isNext) FontWeight.Bold else FontWeight.Medium,
-                    color = GlanceTheme.colors.onSurface
+                    color = if (isNext) {
+                        GlanceTheme.colors.primary
+                    } else {
+                        GlanceTheme.colors.onSurface
+                    },
+                    fontFamily = FontFamily("inter")
                 ),
                 modifier = GlanceModifier.defaultWeight()
             )
@@ -157,10 +160,14 @@ fun PrayerRow(
             style = TextStyle(
                 fontSize = if (isNext) nextFontSize else normalFontSize,
                 fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal,
-                color = GlanceTheme.colors.onSurface,
-                textAlign = if (showOnlyTimes) TextAlign.Center else TextAlign.End
+                color = if (isNext) {
+                    GlanceTheme.colors.primary
+                } else {
+                    GlanceTheme.colors.onSurface
+                },
+                textAlign = if (showOnlyTimes) TextAlign.Center else TextAlign.End,
+                fontFamily = FontFamily("inter")
             )
         )
     }
 }
-

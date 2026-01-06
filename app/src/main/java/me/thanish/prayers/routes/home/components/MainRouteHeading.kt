@@ -27,30 +27,27 @@ import java.util.Locale
 fun MainRouteHeading(date: LocalDate) {
     val context = LocalContext.current
 
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 2.dp,
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .padding(horizontal = 16.dp)
+            .padding(top = 8.dp, start = 16.dp, end = 16.dp)
             .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 12.dp)
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.route_home_title),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.typography.headlineLarge.color
-            )
-            Text(
-                text = "${getDefaultDateString(date)}  |  ${getHijrahDateString(date, context)}",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.typography.headlineSmall.color,
-                modifier = Modifier.alpha(0.85f)
-            )
-        }
+        Text(
+            text = stringResource(R.string.route_home_title),
+            style = MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+            ),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = "${getDefaultDateString(date)}  |  ${getHijrahDateString(date, context)}",
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

@@ -3,7 +3,7 @@ package me.thanish.prayers.routes.compass.components
 import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.annotation.SuppressLint
 import android.location.Location
-import android.os.Looper
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,20 +12,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.google.android.gms.location.FusedLocationProviderClient
-import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.CancellationTokenSource
 import me.thanish.prayers.device.RequestPermission
 
-/**
- * The frequency of location updates in milliseconds.
- */
-private const val LOCATION_FREQUENCY = 1000 * 60 * 15
+private const val TAG = "CurrentLocation"
 
 /**
- * The default location to use if no location is available.
+ * The default location to use if no location is available (Colombo, Sri Lanka).
  */
 private val DEFAULT_LOCATION = Location("app").apply {
     latitude = 6.9270
@@ -33,7 +28,8 @@ private val DEFAULT_LOCATION = Location("app").apply {
 }
 
 /**
- * A composable that requests the current location of the user.
+ * A composable that requests the current location of the user ONCE on app launch.
+ * Does not continuously track location - only fetches it once.
  */
 @Composable
 fun CurrentLocation(onLocationResult: (Location?) -> Unit) {
@@ -53,30 +49,59 @@ fun CurrentLocation(onLocationResult: (Location?) -> Unit) {
 
     RequestPermission(
         requestedPermissions = arrayOf(ACCESS_COARSE_LOCATION),
-        handleSuccess = { requestLocationUpdates(client, onLocationResult) },
+        handleSuccess = { requestSingleLocation(client, onLocationResult) },
         handleFailure = { onLocationResult(DEFAULT_LOCATION) }
     )
 }
 
 /**
- * Requests location updates from the FusedLocationProviderClient.
+ * Requests a single location update from the FusedLocationProviderClient.
+ * First tries to get the last known location, if not available requests a current location.
  */
 @SuppressLint("MissingPermission")
-private fun requestLocationUpdates(
+private fun requestSingleLocation(
     fusedLocationClient: FusedLocationProviderClient,
     onLocationResult: (Location?) -> Unit
 ) {
-    val locationRequest = LocationRequest
-        .Builder(Priority.PRIORITY_HIGH_ACCURACY, LOCATION_FREQUENCY.toLong())
-        .build()
-    val locationCallback = object : LocationCallback() {
-        override fun onLocationResult(locationResult: LocationResult) {
-            onLocationResult(locationResult.lastLocation)
+    // First, try to get the last known location (fastest)
+    fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+        if (location != null) {
+            Log.d(TAG, "Using last known location: ${location.latitude}, ${location.longitude}")
+            onLocationResult(location)
+        } else {
+            // If last location is null, request a fresh location
+            Log.d(TAG, "Last location not available, requesting current location")
+            requestCurrentLocation(fusedLocationClient, onLocationResult)
         }
+    }.addOnFailureListener { e ->
+        Log.e(TAG, "Failed to get last location", e)
+        requestCurrentLocation(fusedLocationClient, onLocationResult)
     }
-    fusedLocationClient.requestLocationUpdates(
-        locationRequest,
-        locationCallback,
-        Looper.getMainLooper()
-    )
+}
+
+/**
+ * Requests the current location once.
+ */
+@SuppressLint("MissingPermission")
+private fun requestCurrentLocation(
+    fusedLocationClient: FusedLocationProviderClient,
+    onLocationResult: (Location?) -> Unit
+) {
+    val cancellationTokenSource = CancellationTokenSource()
+
+    fusedLocationClient.getCurrentLocation(
+        Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+        cancellationTokenSource.token
+    ).addOnSuccessListener { location ->
+        if (location != null) {
+            Log.d(TAG, "Current location obtained: ${location.latitude}, ${location.longitude}")
+            onLocationResult(location)
+        } else {
+            Log.w(TAG, "Current location is null, using default")
+            onLocationResult(DEFAULT_LOCATION)
+        }
+    }.addOnFailureListener { e ->
+        Log.e(TAG, "Failed to get current location", e)
+        onLocationResult(DEFAULT_LOCATION)
+    }
 }

@@ -14,6 +14,7 @@ import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.text.FontFamily
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -43,7 +44,8 @@ fun WidgetContent(prayerTime: PrayerTime) {
             style = TextStyle(
                 fontWeight = FontWeight.Bold,
                 fontSize = fontSizeSmall,
-                color = GlanceTheme.colors.onSurface
+                color = GlanceTheme.colors.onSurface,
+                fontFamily = FontFamily("inter")
             )
         )
         Spacer(GlanceModifier.height(2.dp))
@@ -52,9 +54,9 @@ fun WidgetContent(prayerTime: PrayerTime) {
             style = TextStyle(
                 fontWeight = FontWeight.Medium,
                 fontSize = fontSizeMedium,
-                color = GlanceTheme.colors.primary
+                color = GlanceTheme.colors.primary,
+                fontFamily = FontFamily("inter")
             )
         )
     }
 }
-

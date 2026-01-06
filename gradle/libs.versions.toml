@@ -15,6 +15,7 @@ playServicesLocation = "21.3.0"
 datastorePreferences = "1.1.2"
 glance = "1.1.1"
 kotlinxCoroutines = "1.9.0"
+composeFonts = "1.7.6"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -41,6 +42,7 @@ androidx-glance-appwidget-preview = { group = "androidx.glance", name = "glance-
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gsonVersion" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 kotlinx-coroutines-play-services = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "kotlinxCoroutines" }
+androidx-ui-text-google-fonts = { group = "androidx.compose.ui", name = "ui-text-google-fonts", version.ref = "composeFonts" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

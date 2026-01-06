@@ -37,10 +37,10 @@ internal class PrayerTimeDataNew(
     }
 
     /**
-     * Get the day-of-year index (1-based) for a given date
+     * Get the day-of-year index (0-based) for a given date
      */
     private fun getDayOfYearIndex(date: LocalDate): Int {
-        return date.dayOfYear
+        return date.dayOfYear - 1  // Convert from 1-based to 0-based index
     }
 
     /**
@@ -129,7 +129,11 @@ internal class PrayerTimeDataNew(
         /**
          * readAssetFile reads the appropriate prayer times JSON file based on method and city
          */
-        private fun readAssetFile(context: Context, method: PrayerTimeMethod, city: PrayerTimeCity): List<DayPrayerTimes> {
+        private fun readAssetFile(
+            context: Context,
+            method: PrayerTimeMethod,
+            city: PrayerTimeCity
+        ): List<DayPrayerTimes> {
             val path = when (method) {
                 PrayerTimeMethod.old_method -> "values/prayer_times_old_method_clean.json"
                 PrayerTimeMethod.acju -> when (city) {
