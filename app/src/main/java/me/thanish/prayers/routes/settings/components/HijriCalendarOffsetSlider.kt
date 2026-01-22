@@ -23,7 +23,7 @@ fun HijriCalendarOffsetSlider(
 ) {
     val context = LocalContext.current
 
-    Column (
+    Column(
         modifier = Modifier.padding(top = 8.dp)
     ) {
         Row(
@@ -43,7 +43,7 @@ fun HijriCalendarOffsetSlider(
         }
         Slider(
             value = offset.offset.toFloat(),
-            onValueChange = { onOffsetChange(HijriCalendarOffset(it.toInt())) },
+            onValueChange = { onOffsetChange(HijriCalendarOffset(kotlin.math.round(it).toInt())) },
             valueRange = HijriCalendarOffset.MIN_OFFSET.toFloat()..HijriCalendarOffset.MAX_OFFSET.toFloat(),
             steps = (HijriCalendarOffset.MAX_OFFSET - HijriCalendarOffset.MIN_OFFSET - 1)
         )
