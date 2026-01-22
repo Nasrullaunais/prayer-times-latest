@@ -1,13 +1,40 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<Chronometer
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/iqamah_countdown"
-    android:layout_width="wrap_content"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center"
-    android:countDown="true"
-    android:fontFamily="sans-serif-medium"
-    android:includeFontPadding="false"
-    android:textSize="14sp"
-    android:textStyle="bold"
-/>
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+>
+
+    <TextView
+        android:id="@+id/iqamah_prayer_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:includeFontPadding="false"
+        android:textColor="@android:color/white"
+        android:textSize="13sp"
+        android:textStyle="bold"
+    />
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+    />
+
+    <Chronometer
+        android:id="@+id/iqamah_countdown"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:countDown="true"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:textColor="@android:color/white"
+        android:textSize="13sp"
+        android:textStyle="bold"
+    />
+
+</LinearLayout>

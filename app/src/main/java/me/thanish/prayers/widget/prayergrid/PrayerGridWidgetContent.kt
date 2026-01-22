@@ -244,6 +244,7 @@ private fun BottomRow(
 
         val isOvertime = now >= iqamahTimeMillis
         val backgroundColor = if (isOvertime) Color(0xFFB00020) else Color(0xFF2E7D32)
+        val prayerName = currentIqamahPrayer.type.getLabel(context)
 
         Row(
             modifier = modifier
@@ -253,28 +254,22 @@ private fun BottomRow(
                 .padding(vertical = (12 * scale).dp, horizontal = (16 * scale).dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "${currentIqamahPrayer.type.getLabel(context)}",
-                style = TextStyle(
-                    color = ColorProvider(Color.White),
-                    fontSize = (13 * scale).sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-
-            Spacer(modifier = GlanceModifier.defaultWeight())
-
             AndroidRemoteViews(
                 remoteViews = RemoteViews(context.packageName, R.layout.widget_iqamah_countdown).apply {
+                    // Set Prayer Name
+                    setTextViewText(R.id.iqamah_prayer_name, prayerName)
+                    setTextViewTextSize(R.id.iqamah_prayer_name, TypedValue.COMPLEX_UNIT_SP, 13 * scale)
+
+                    // Set Countdown
                     setChronometer(
                         R.id.iqamah_countdown,
                         android.os.SystemClock.elapsedRealtime() + (iqamahTimeMillis - now),
                         "%s",
                         true
                     )
-                    setTextColor(R.id.iqamah_countdown, android.graphics.Color.WHITE)
                     setTextViewTextSize(R.id.iqamah_countdown, TypedValue.COMPLEX_UNIT_SP, 13 * scale)
-                }
+                },
+                modifier = GlanceModifier.fillMaxWidth()
             )
         }
     } else {
