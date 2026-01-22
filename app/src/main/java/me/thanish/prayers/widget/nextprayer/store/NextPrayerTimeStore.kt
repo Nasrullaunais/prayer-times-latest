@@ -30,6 +30,8 @@ class NextPrayerTimeStore(
         }
 
     override suspend fun updateData(transform: suspend (t: PrayerTime) -> PrayerTime): PrayerTime {
-        TODO("Not yet implemented")
+        val method = PrayerTimeMethod.get(context)
+        val city = PrayerTimeCity.get(context)
+        return PrayerTime.getNextPrayer(context, method, city)
     }
 }

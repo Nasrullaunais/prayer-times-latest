@@ -64,6 +64,38 @@
                 android:resource="@xml/all_prayers_widget" />
         </receiver>
 
+        <receiver
+            android:name=".widget.prayergrid.PrayerGridWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_prayer_grid" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.prayergrid.PrayerGridWidgetAlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="me.thanish.prayers.UPDATE_PRAYER_GRID_WIDGET" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".widget.clock.ClockWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_clock" />
+        </receiver>
+
+
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

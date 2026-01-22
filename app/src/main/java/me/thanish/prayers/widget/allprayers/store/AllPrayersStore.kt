@@ -24,14 +24,15 @@ class AllPrayersStore(
                 while (true) {
                     val method = PrayerTimeMethod.get(context)
                     val city = PrayerTimeCity.get(context)
-                    emit(PrayerTimeTable.forDate(context, method, city, LocalDate.now()))
+                    emit(PrayerTimeTable.forDate(context, method, city, PrayerTimeTable.getDisplayDate()))
                     delay(interval)
                 }
             }
         }
 
     override suspend fun updateData(transform: suspend (t: PrayerTimeTable) -> PrayerTimeTable): PrayerTimeTable {
-        TODO("Not yet implemented")
+        val method = PrayerTimeMethod.get(context)
+        val city = PrayerTimeCity.get(context)
+        return PrayerTimeTable.forDate(context, method, city, PrayerTimeTable.getDisplayDate())
     }
 }
-

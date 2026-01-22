@@ -15,6 +15,6 @@ class WidgetState : GlanceStateDefinition<PrayerTime> {
     }
 
     override fun getLocation(context: Context, fileKey: String): File {
-        TODO("Not yet implemented")
+        return File(context.filesDir, "datastore/$fileKey")
     }
 }

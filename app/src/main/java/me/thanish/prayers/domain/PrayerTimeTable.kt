@@ -2,6 +2,7 @@ package me.thanish.prayers.domain
 
 import android.content.Context
 import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * PrayerTimeTable is a data class representing a prayer time table.
@@ -31,9 +32,33 @@ data class PrayerTimeTable(
 
     companion object {
         /**
+         * DISPLAY_SWITCH_TIME is the time after which we show tomorrow's prayer times.
+         * Set to 8:30 PM (20:30) - after this time, display switches to next day.
+         */
+        private val DISPLAY_SWITCH_TIME = LocalTime.of(20, 30)
+
+        /**
+         * getDisplayDate returns the date to display for prayer times.
+         * After 8:30 PM, this returns tomorrow's date instead of today.
+         */
+        fun getDisplayDate(): LocalDate {
+            val now = LocalTime.now()
+            return if (now.isAfter(DISPLAY_SWITCH_TIME)) {
+                LocalDate.now().plusDays(1)
+            } else {
+                LocalDate.now()
+            }
+        }
+
+        /**
          * fromAssetData creates a prayer time table from asset data.
          */
-        fun forDate(context: Context, method: PrayerTimeMethod, city: PrayerTimeCity, date: LocalDate): PrayerTimeTable {
+        fun forDate(
+            context: Context,
+            method: PrayerTimeMethod,
+            city: PrayerTimeCity,
+            date: LocalDate
+        ): PrayerTimeTable {
             val data = PrayerTimeData.get(context, method, city)
 
             return PrayerTimeTable(
@@ -50,10 +75,11 @@ data class PrayerTimeTable(
         }
 
         /**
-         * forToday creates a prayer time table for today.
+         * forToday creates a prayer time table for today's display.
+         * After 8:30 PM, this returns tomorrow's prayer times.
          */
         fun forToday(context: Context, method: PrayerTimeMethod, city: PrayerTimeCity): PrayerTimeTable {
-            return forDate(context, method, city, LocalDate.now())
+            return forDate(context, method, city, getDisplayDate())
         }
     }
 }

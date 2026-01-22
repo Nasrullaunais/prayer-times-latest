@@ -55,7 +55,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -92,241 +94,144 @@ fun MainRouteContent(
     method: PrayerTimeMethod,
     city: PrayerTimeCity,
     initialDate: LocalDate,
-    onDateChange: (LocalDate) -> Unit = {},
+    onDateChange: (LocalDate) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val initialPage = ChronoUnit.DAYS.between(INITIAL_PAGE_DATE, initialDate).toInt()
     val maximumPage = ChronoUnit.DAYS.between(INITIAL_PAGE_DATE, MAXIMUM_PAGE_DATE).toInt()
+
     val pagerState = rememberPagerState(
         initialPage = initialPage,
-        pageCount = { maximumPage }
+        pageCount = { maximumPage + 1 }
     )
     val coroutineScope = rememberCoroutineScope()
-    val todayPage = ChronoUnit.DAYS.between(INITIAL_PAGE_DATE, LocalDate.now()).toInt()
+    val todayPage = remember { ChronoUnit.DAYS.between(INITIAL_PAGE_DATE, PrayerTimeTable.getDisplayDate()).toInt() }
     val isNotToday = pagerState.currentPage != todayPage
     var showDatePicker by remember { mutableStateOf(false) }
 
-    LaunchedEffect(pagerState.currentPage) {
-        val scrolledPage = INITIAL_PAGE_DATE.plusDays(pagerState.currentPage.toLong())
-        onDateChange(scrolledPage)
+    // Sync external date change with pager
+    LaunchedEffect(initialDate) {
+        val targetPage = ChronoUnit.DAYS.between(INITIAL_PAGE_DATE, initialDate).toInt()
+        if (pagerState.currentPage != targetPage) {
+            pagerState.scrollToPage(targetPage)
+        }
     }
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween,
-        modifier = modifier.fillMaxWidth()
-    ) {
-        // Method display - just the method name, clickable to show toast
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.tertiaryContainer,
-            tonalElevation = 3.dp,
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 4.dp)
-                .clickable {
-                    Toast
-                        .makeText(
-                            context,
-                            "Method can be changed in Settings",
-                            Toast.LENGTH_SHORT
-                        )
-                        .show()
-                }
-        ) {
-            Text(
-                text = method.getLabel(context),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-            )
-        }
+    val currentOnDateChange by rememberUpdatedState(onDateChange)
+    val currentInitialDate by rememberUpdatedState(initialDate)
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // HorizontalPager with optimized performance - fills remaining space
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            HorizontalPager(
-                state = pagerState,
-                beyondViewportPageCount = 0,
-                key = { it }
-            ) { page ->
-                PrayerTimesPage(method, city, page)
-            }
-        }
-
-        // Navigation and controls at the bottom
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Navigation pill with current date display
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            tonalElevation = 3.dp,
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-            ) {
-                IconButton(
-                    onClick = {
-                        coroutineScope.launch {
-                            if (pagerState.currentPage > 0) {
-                                pagerState.animateScrollToPage(pagerState.currentPage - 1)
-                            }
-                        }
-                    },
-                    enabled = pagerState.currentPage > 0
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                        contentDescription = "Previous day",
-                        tint = if (pagerState.currentPage > 0)
-                            MaterialTheme.colorScheme.onSecondaryContainer
-                        else
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                    )
-                }
-
-                // Display current date in format "Jan 25 2026"
-                val currentDate = remember(pagerState.currentPage) {
-                    INITIAL_PAGE_DATE.plusDays(pagerState.currentPage.toLong())
-                }
-                val dateFormatter = remember { DateTimeFormatter.ofPattern("MMM d yyyy") }
-                val dateText = remember(currentDate) { currentDate.format(dateFormatter) }
-
-                Text(
-                    text = dateText,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp)
-                        .clickable { showDatePicker = true }
-                )
-
-                IconButton(
-                    onClick = {
-                        coroutineScope.launch {
-                            if (pagerState.currentPage < maximumPage - 1) {
-                                pagerState.animateScrollToPage(pagerState.currentPage + 1)
-                            }
-                        }
-                    },
-                    enabled = pagerState.currentPage < maximumPage - 1
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = "Next day",
-                        tint = if (pagerState.currentPage < maximumPage - 1)
-                            MaterialTheme.colorScheme.onSecondaryContainer
-                        else
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                    )
+    // Sync pager scroll with external date change callback
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.currentPage }
+            .collect { page ->
+                val date = INITIAL_PAGE_DATE.plusDays(page.toLong())
+                if (date != currentInitialDate) {
+                    currentOnDateChange(date)
                 }
             }
+    }
+
+    Column(modifier = modifier) {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.weight(1f)
+        ) { page ->
+            val selectedPage = page
+            PrayerTimesPage(method, city, selectedPage)
         }
 
-        // Go to Today button area with fixed height - always reserve space
-        val goToTodayText = stringResource(R.string.route_home_go_to_today)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            contentAlignment = Alignment.Center
+        // "Go to Today" Button
+        AnimatedVisibility(
+            visible = isNotToday,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
         ) {
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isNotToday,
-                enter = fadeIn(
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessLow
-                    )
-                ) + expandVertically(
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessLow
-                    )
-                ) + scaleIn(
-                    initialScale = 0.8f,
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessLow
-                    )
-                ),
-                exit = fadeOut(
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = Spring.StiffnessMedium
-                    )
-                ) + shrinkVertically(
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = Spring.StiffnessMedium
-                    )
-                ) + scaleOut(
-                    targetScale = 0.8f,
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = Spring.StiffnessMedium
-                    )
-                )
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
             ) {
-                Button(
+                val goToTodayText = stringResource(id = R.string.route_home_name) // Placeholder
+                TextButton(
                     onClick = {
                         coroutineScope.launch {
                             pagerState.animateScrollToPage(todayPage)
                         }
-                    },
-                    modifier = Modifier.padding(top = 8.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
+                    }
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.DateRange,
-                        contentDescription = null,
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-                    Text(
-                        text = goToTodayText,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text("Go to Today")
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        // Date Header Section
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            IconButton(
+                onClick = {
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                    }
+                },
+                enabled = pagerState.currentPage > 0
+            ) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous Day")
+            }
+
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                // Use pagerState.currentPage directly instead of scrolledPage which was removed
+                val currentDate = INITIAL_PAGE_DATE.plusDays(pagerState.currentPage.toLong())
+                val dateFormatter = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy")
+                val dateText = currentDate.format(dateFormatter)
+
+                Text(
+                    text = dateText,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clickable { showDatePicker = true }
+                )
+
+                Text(
+                    text = stringResource(R.string.route_home_name), // Using string resource for subtitle/hijri if available
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            IconButton(
+                onClick = {
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                    }
+                },
+                enabled = pagerState.currentPage < maximumPage
+            ) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next Day")
+            }
+        }
     }
 
-    // Date picker dialog
     if (showDatePicker) {
+        val currentDate = INITIAL_PAGE_DATE.plusDays(pagerState.currentPage.toLong())
         DatePickerDialog(
-            initialDate = INITIAL_PAGE_DATE.plusDays(pagerState.currentPage.toLong()),
-            onDateSelected = { selectedDate ->
-                val selectedPage = ChronoUnit.DAYS.between(INITIAL_PAGE_DATE, selectedDate).toInt()
-                coroutineScope.launch {
-                    pagerState.animateScrollToPage(selectedPage.coerceIn(0, maximumPage - 1))
-                }
+            initialDate = currentDate,
+            onDateSelected = { date ->
                 showDatePicker = false
+                val page = ChronoUnit.DAYS.between(INITIAL_PAGE_DATE, date).toInt()
+                coroutineScope.launch {
+                    pagerState.animateScrollToPage(page)
+                }
             },
             onDismiss = { showDatePicker = false }
         )
     }
 }
 
-/**
- * Extracted composable for each page to improve performance and reduce recomposition
- */
 @Composable
 private fun PrayerTimesPage(
     method: PrayerTimeMethod,
@@ -344,8 +249,7 @@ private fun PrayerTimesPage(
     var visible by remember { mutableStateOf(false) }
 
     LaunchedEffect(page) {
-        visible = false
-        delay(50)
+        // Optimized: Immediately set visible to true without initial delay
         visible = true
     }
 
@@ -376,7 +280,7 @@ private fun PrayerTimesPage(
         // Row 2: Dhohr and Asr
         AnimatedRow(
             visible = visible,
-            delay = 50,
+            delay = 15, // Optimized delay
             modifier = Modifier.fillMaxWidth().weight(1f)
         ) {
             Row(
@@ -393,7 +297,7 @@ private fun PrayerTimesPage(
         // Row 3: Maghrib and Isha
         AnimatedRow(
             visible = visible,
-            delay = 100,
+            delay = 30, // Optimized delay
             modifier = Modifier.fillMaxWidth().weight(1f)
         ) {
             Row(
@@ -418,7 +322,8 @@ private fun AnimatedRow(
 
     LaunchedEffect(visible) {
         if (visible) {
-            delay(delay)
+            // Optimized: Only delay if necessary
+            if (delay > 0) delay(delay)
             actuallyVisible = true
         } else {
             actuallyVisible = false
@@ -531,9 +436,6 @@ fun formatTime12Hour(prayerTime: PrayerTime): String {
     return prayerTime.time.toLocalTime().format(formatter)
 }
 
-/**
- * Date picker dialog for selecting a specific date
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DatePickerDialog(
@@ -541,7 +443,7 @@ fun DatePickerDialog(
     onDateSelected: (LocalDate) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val initialDateMillis = initialDate.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+    val initialDateMillis = initialDate.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
 
     val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = initialDateMillis
@@ -554,7 +456,7 @@ fun DatePickerDialog(
                 onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
                         val selectedDate = java.time.Instant.ofEpochMilli(millis)
-                            .atZone(java.time.ZoneId.systemDefault())
+                            .atZone(java.time.ZoneOffset.UTC)
                             .toLocalDate()
                         onDateSelected(selectedDate)
                     }
@@ -574,17 +476,17 @@ fun DatePickerDialog(
 }
 
 @Composable
-fun FadingHorizontalDivider() {
+fun FadingHorizontalDivider(modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
-            .width(320.dp)
+        modifier = modifier
+            .fillMaxWidth()
             .height(1.dp)
             .background(
                 brush = Brush.horizontalGradient(
                     colors = listOf(
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0f),
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0f)
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0f),
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0f)
                     )
                 )
             )

@@ -64,4 +64,6 @@
     <string name="prayers_time_until_m">in %dmins</string>
     <string name="notification_body">It\'s time for %1$s Prayer at %2$s</string>
     <string name="notification_expanded_title">Iqamah countdown</string>
+    <string name="prayer_grid_widget_name">Prayer Grid</string>
+    <string name="clock_widget_name">Clock</string>
 </resources>

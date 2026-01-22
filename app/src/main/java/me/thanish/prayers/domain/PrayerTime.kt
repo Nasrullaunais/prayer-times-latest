@@ -116,17 +116,25 @@ data class PrayerTime(
 
 
         /**
-         * getNextPrayer returns the next prayer time
+         * getNextPrayer returns the next prayer time that hasn't started yet.
+         * This ensures we don't highlight prayers that are currently happening.
          */
         fun getNextPrayer(context: Context, method: PrayerTimeMethod, city: PrayerTimeCity): PrayerTime {
-            val item = getNext(context, method, city, 1).firstOrNull()
-                ?: throw Exception("No prayer times found for $city ($method)")
+            val now = LocalDateTime.now()
+            // Get next prayers and find the first one that is still in the future
+            val prayers = getNext(context, method, city, 10, now)
+            val item = prayers.firstOrNull { prayer ->
+                // Only consider prayers that haven't started yet
+                prayer.time.isAfter(now)
+            } ?: prayers.firstOrNull()
+            ?: throw Exception("No prayer times found for $city ($method)")
             return item
         }
 
         /**
          * getNext returns the next N prayer times starting from the given datetime.
          * Results are cached per minute to avoid redundant calculations during bulk operations.
+         * Note: This returns all prayers >= from time. Use getNextPrayer() for the actual next prayer.
          */
         fun getNext(
             context: Context,
@@ -152,10 +160,10 @@ data class PrayerTime(
             while (list.size < count) {
                 val prayerTimes = PrayerTimeTable.forDate(context, method, city, date).toList()
                 for (prayerTime in prayerTimes) {
-                    if (prayerTime.time.isBefore(from)) {
-                        continue
+                    // Only include prayers that are at or after the from time
+                    if (!prayerTime.time.isBefore(from)) {
+                        list.add(prayerTime)
                     }
-                    list.add(prayerTime)
                 }
                 date = date.plusDays(1)
             }

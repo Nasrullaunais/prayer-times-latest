@@ -25,6 +25,7 @@ import androidx.navigation.NavController
 import me.thanish.prayers.R
 import me.thanish.prayers.domain.PrayerTimeCity
 import me.thanish.prayers.domain.PrayerTimeMethod
+import me.thanish.prayers.domain.PrayerTimeTable
 import me.thanish.prayers.routes.RouteSpec
 import me.thanish.prayers.routes.RouteType
 import me.thanish.prayers.routes.home.components.MainRouteContent
@@ -51,7 +52,7 @@ fun MainRoute(nav: NavController, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val method by remember { mutableStateOf(PrayerTimeMethod.get(context)) }
     val city by remember { mutableStateOf(PrayerTimeCity.get(context)) }
-    var date by remember { mutableStateOf(LocalDate.now()) }
+    var date by remember { mutableStateOf(PrayerTimeTable.getDisplayDate()) }
 
     val onDateChange = { selectedDate: LocalDate ->
         date = selectedDate
@@ -100,7 +101,7 @@ fun MainRouteView(
 fun MainRoutePreview() {
     val method = PrayerTimeMethod.acju
     val city = PrayerTimeCity.colombo
-    val date = LocalDate.now()
+    val date = PrayerTimeTable.getDisplayDate()
 
     PrayersTheme {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
