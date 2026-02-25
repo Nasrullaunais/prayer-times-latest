@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_clock_text">#FFFFFF</color>
+    <color name="widget_clock_bg_tint">#424242</color>
+    <color name="widget_countdown_text">#CCCCCC</color>
+</resources>

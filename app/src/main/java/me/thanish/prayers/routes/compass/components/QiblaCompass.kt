@@ -476,24 +476,28 @@ fun QiblaCompass(qibla: Float, heading: Float, priority: Int) {
             )
 
             // Draw Qibla direction degrees below compass
+            val qiblaDegreeY = (center.y - qiblaDegreesLayout.size.height / 2f + radius + 120f)
+                .coerceIn(0f, size.height - qiblaDegreesLayout.size.height)
             drawText(
                 textMeasurer = textMeasurer,
                 text = qiblaDegreesText,
                 style = qiblaDegreesStyle,
                 topLeft = Offset(
                     x = center.x - qiblaDegreesLayout.size.width / 2f,
-                    y = center.y - qiblaDegreesLayout.size.height / 2f + radius + 120f
+                    y = qiblaDegreeY
                 )
             )
 
             // Draw precision text at the bottom
+            val priorityY = (center.y - priorityLayout.size.height / 2f + radius + 160f)
+                .coerceIn(0f, size.height - priorityLayout.size.height)
             drawText(
                 textMeasurer = textMeasurer,
                 text = priorityText,
                 style = priorityStyle,
                 topLeft = Offset(
                     x = center.x - priorityLayout.size.width / 2f,
-                    y = center.y - priorityLayout.size.height / 2f + radius + 160f
+                    y = priorityY
                 )
             )
         }
@@ -561,16 +565,27 @@ fun triggerHapticFeedback(vibrator: Vibrator?) {
  */
 @Composable
 fun getPriorityText(priority: Int): String {
-    if (priority >= SensorManager.SENSOR_STATUS_ACCURACY_HIGH) {
-        return stringResource(R.string.route_compass_priority_high)
+    return when (priority) {
+        SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> {
+            stringResource(R.string.route_compass_priority_high)
+        }
+
+        SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> {
+            stringResource(R.string.route_compass_priority_medium)
+        }
+
+        SensorManager.SENSOR_STATUS_ACCURACY_LOW -> {
+            stringResource(R.string.route_compass_priority_low)
+        }
+
+        SensorManager.SENSOR_STATUS_UNRELIABLE -> {
+            stringResource(R.string.route_compass_priority_unreliable)
+        }
+
+        else -> {
+            stringResource(R.string.route_compass_priority_error)
+        }
     }
-    if (priority >= SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM) {
-        return stringResource(R.string.route_compass_priority_medium)
-    }
-    if (priority >= SensorManager.SENSOR_STATUS_ACCURACY_LOW) {
-        return stringResource(R.string.route_compass_priority_low)
-    }
-    return stringResource(R.string.route_compass_priority_error)
 }
 
 /**
@@ -578,16 +593,27 @@ fun getPriorityText(priority: Int): String {
  */
 @Composable
 fun getPriorityColor(priority: Int): Color {
-    if (priority >= SensorManager.SENSOR_STATUS_ACCURACY_HIGH) {
-        return MaterialTheme.colorScheme.primary
+    return when (priority) {
+        SensorManager.SENSOR_STATUS_ACCURACY_HIGH -> {
+            MaterialTheme.colorScheme.primary
+        }
+
+        SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> {
+            MaterialTheme.colorScheme.primary
+        }
+
+        SensorManager.SENSOR_STATUS_ACCURACY_LOW -> {
+            MaterialTheme.colorScheme.outlineVariant
+        }
+
+        SensorManager.SENSOR_STATUS_UNRELIABLE -> {
+            MaterialTheme.colorScheme.outlineVariant
+        }
+
+        else -> {
+            MaterialTheme.colorScheme.error
+        }
     }
-    if (priority >= SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM) {
-        return MaterialTheme.colorScheme.primary
-    }
-    if (priority >= SensorManager.SENSOR_STATUS_ACCURACY_LOW) {
-        return MaterialTheme.colorScheme.outlineVariant
-    }
-    return MaterialTheme.colorScheme.error
 }
 
 /**

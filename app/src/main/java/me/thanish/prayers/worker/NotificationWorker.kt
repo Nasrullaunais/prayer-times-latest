@@ -7,12 +7,14 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
 import android.util.Log
 import androidx.core.app.AlarmManagerCompat
 import androidx.core.app.NotificationCompat
 import me.thanish.prayers.R
 import me.thanish.prayers.domain.GlobalPrayerOffset
 import me.thanish.prayers.domain.NotificationOffset
+import me.thanish.prayers.domain.NotificationSound
 import me.thanish.prayers.domain.PrayerNotificationOffsets
 import me.thanish.prayers.domain.PrayerTime
 import me.thanish.prayers.domain.PrayerTimeCity
@@ -71,7 +73,7 @@ class NotificationWorker : BroadcastReceiver() {
         val formatter = java.time.format.DateTimeFormatter.ofPattern("h:mm a")
         val prayerTimeString = prayerTime.time.toLocalTime().format(formatter)
 
-        val notificationBuilder = NotificationCompat.Builder(context, CH_ID)
+        val notificationBuilder = NotificationCompat.Builder(context, activeChannelId)
             .setUsesChronometer(true)
             .setChronometerCountDown(true)
             .setShowWhen(true)
@@ -131,23 +133,73 @@ class NotificationWorker : BroadcastReceiver() {
         private const val DISMISS_REQUEST_CODE_OFFSET = 1000000 // Offset to avoid collision with notification IDs
         private const val TAG = "NotificationWorker"
         private const val ACTION = "me.thanish.prayers.NOTIFY"
-        private const val CH_ID = "prayer_time"
+        private const val CH_ID_PREFIX = "prayer_time"
         private const val INPUT_PRAYER_TIME_ID = "prayerTimeId"
+
+        /**
+         * The channel ID in active use. Tracks the last initialized channel so that we can
+         * delete the old one when the sound changes. Volatile so workers always see the latest value.
+         */
+        @Volatile
+        private var activeChannelId: String = CH_ID_PREFIX
 
 
         /**
          * Initialize the notification channel for prayer time notifications.
+         *
+         * @param context  Application context.
+         * @param sound    The sound to apply. When null, reads from DataStore (initial app start).
+         *
+         * Android does not allow changing a channel's sound after it has been created. The only
+         * reliable fix is to delete the old channel and create a new one with a unique ID so that
+         * the system always registers it as genuinely new. We keep one "extra" channel ID slot and
+         * alternate between two IDs (prayer_time_a / prayer_time_b) so orphaned channels are
+         * cleaned up on the next sound change.
          */
-        fun initialize(context: Context) {
-            // Create the notification channel
+        fun initialize(context: Context, sound: NotificationSound? = null) {
             val manager = context.getSystemService(NotificationManager::class.java)
             val channelName = context.getString(R.string.notification_channel_title)
             val channelPrio = NotificationManager.IMPORTANCE_HIGH
-            val channel = NotificationChannel(CH_ID, channelName, channelPrio).apply {
-                description = context.getString(R.string.notification_channel_description)
+
+            val resolvedSound = sound ?: NotificationSound.get(context)
+
+            // Build a deterministic channel ID that encodes the chosen sound, so that
+            // a different sound always produces a different channel ID and forces Android
+            // to register a genuinely new channel (same-ID recreation can silently reuse
+            // the old channel definition, especially on MIUI/HyperOS).
+            val soundTag = when {
+                resolvedSound.uri == null -> "silent"
+                else -> resolvedSound.uri.toString().hashCode().toString(16)
             }
-            // Create the notification channel
-            manager.createNotificationChannel(channel)
+            val newChannelId = "${CH_ID_PREFIX}_${soundTag}"
+
+            // Delete any previously registered channels that are no longer needed.
+            // We keep the currently-active channel alive until the new one is fully created.
+            val existingIds = manager.notificationChannels.map { it.id }
+            val toDelete = existingIds.filter { it.startsWith(CH_ID_PREFIX) && it != newChannelId }
+            toDelete.forEach { id ->
+                try { manager.deleteNotificationChannel(id) } catch (_: Exception) {}
+            }
+
+            // Create the new channel only if it does not already exist.
+            if (manager.getNotificationChannel(newChannelId) == null) {
+                val channel = NotificationChannel(newChannelId, channelName, channelPrio).apply {
+                    description = context.getString(R.string.notification_channel_description)
+                    if (resolvedSound.uri != null) {
+                        val audioAttributes = AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                        setSound(resolvedSound.uri, audioAttributes)
+                    } else {
+                        setSound(null, null)
+                    }
+                }
+                manager.createNotificationChannel(channel)
+            }
+
+            activeChannelId = newChannelId
+            Log.i(TAG, "Notification channel ready: $newChannelId")
         }
 
         /**

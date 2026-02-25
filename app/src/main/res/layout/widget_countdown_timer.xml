@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  widget_countdown_timer.xml
+  Embedded via AndroidRemoteViews during the Iqamah countdown.
+  The Chronometer ticks inside the launcher's process — zero background CPU cost.
+
+  Single root Chronometer — no container layout, no spacer, nothing MIUI can reject.
+  The prayer name is injected via the format string in Kotlin:
+      setChronometer(..., "Fajr  %s", true)
+  so the label and the ticking countdown are one unified text element.
+  gravity="end|center_vertical" pins the whole thing to the right, vertically centred.
+
+  Layout:  ←────────────────── [Fajr  08:04] (right-aligned, centred)
+-->
+<Chronometer
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/countdown_chronometer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:countDown="true"
+    android:fontFamily="sans-serif-medium"
+    android:gravity="end|center_vertical"
+    android:includeFontPadding="false"
+    android:textColor="@android:color/white"
+    android:textSize="13sp"
+    android:textStyle="bold" />

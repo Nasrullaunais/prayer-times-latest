@@ -16,6 +16,7 @@ import me.thanish.prayers.domain.PrayerTimeMethod
 import me.thanish.prayers.theme.PrayersTheme
 import me.thanish.prayers.worker.NotificationWorker
 import me.thanish.prayers.worker.SchedulerWorker
+import me.thanish.prayers.widget.prayergrid.PrayerGridWidgetAlarmReceiver
 
 /**
  * MainActivity is the main activity of the app.
@@ -82,6 +83,13 @@ class MainActivity : ComponentActivity() {
                                 currentMethod,
                                 nearestCity
                             )
+                        }
+
+                        // Force widget alarm/work reschedule for new city so widget shows correct times
+                        try {
+                            PrayerGridWidgetAlarmReceiver.forceReschedule(applicationContext)
+                        } catch (_: Exception) {
+                            // best-effort; ignore failures
                         }
                     }
                 }

@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -19,6 +21,7 @@ import androidx.navigation.NavController
 import me.thanish.prayers.R
 import me.thanish.prayers.routes.RouteSpec
 import me.thanish.prayers.routes.RouteType
+import me.thanish.prayers.routes.compass.components.CalibrationGuideDialog
 import me.thanish.prayers.routes.compass.components.CurrentHeading
 import me.thanish.prayers.routes.compass.components.QiblaCompass
 import me.thanish.prayers.theme.PrayersTheme
@@ -47,6 +50,8 @@ val CompassRouteSpec = RouteSpec(
 fun CompassRoute(nav: NavController, modifier: Modifier = Modifier) {
     var heading by remember { mutableFloatStateOf(0f) }
     var priority by remember { mutableIntStateOf(0) }
+    var showCalibrationDialog by remember { mutableStateOf(false) }
+    var calibrationDialogDismissed by remember { mutableStateOf(false) }
 
     // Only listen to heading changes - Qibla is fetched once at app launch
     CurrentHeading(onHeadingChanged = { newHeading, newPriority ->
@@ -54,8 +59,32 @@ fun CompassRoute(nav: NavController, modifier: Modifier = Modifier) {
         priority = newPriority
     })
 
+    // Show calibration dialog when accuracy is unreliable
+    LaunchedEffect(priority) {
+        if (priority == SensorManager.SENSOR_STATUS_UNRELIABLE && !calibrationDialogDismissed) {
+            // Wait for 2 seconds to see if it stabilizes
+            kotlinx.coroutines.delay(2000)
+            // Check again if it's still unreliable
+            if (priority == SensorManager.SENSOR_STATUS_UNRELIABLE) {
+                showCalibrationDialog = true
+            }
+        } else if (priority >= SensorManager.SENSOR_STATUS_ACCURACY_LOW) {
+            // Auto-dismiss when calibration improves
+            showCalibrationDialog = false
+        }
+    }
+
     // Get Qibla direction from singleton state (already calculated at app launch)
     val qibla = QiblaState.qiblaDirection
+
+    if (showCalibrationDialog) {
+        CalibrationGuideDialog(
+            onDismiss = {
+                showCalibrationDialog = false
+                calibrationDialogDismissed = true
+            }
+        )
+    }
 
     CompassRouteView(qibla, heading, priority, modifier)
 }

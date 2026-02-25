@@ -2,29 +2,50 @@
     <string name="app_name">යාඥාවන්</string>
     <string name="notification_title">%1$s යාඥාව සඳහා වේලාවයි</string>
     <string name="notification_channel_title">යාඥා කාලය</string>
-    <string name="notification_channel_description">ඉකාමා වේලාවට පෙර දැනුම් දෙයි</string>
+    <string
+        name="notification_channel_description"
+    >ඉකාමා වේලාවට පෙර දැනුම් දෙයි</string>
     <string name="route_compass_name">මාලිමාව</string>
     <string name="route_compass_north">උතුර</string>
     <string name="route_compass_priority_high">නිරවද්‍යතාවය: ඉහළ</string>
     <string name="route_compass_priority_medium">නිරවද්‍යතාවය: මධ්‍යම</string>
     <string name="route_compass_priority_low">නිරවද්‍යතාවය: අඩු</string>
+    <string
+        name="route_compass_priority_unreliable"
+    >නිරවද්‍යතාවය: අවිශ්වාසනීය</string>
     <string name="route_compass_priority_error">නිරවද්‍යතාවය: දෝෂය</string>
     <string name="route_home_name">කාලසටහන</string>
     <string name="route_settings_name">සැකසීම්</string>
     <string name="route_settings_city">නගරය</string>
     <string name="route_settings_method">ක්රමවේදය</string>
     <string name="route_settings_notifications">දැනුම්දීම්</string>
-    <string name="route_settings_hijri_calendar_offset_days">හිජ්රි දින දර්ශක අපගමනය</string>
-    <string name="route_settings_test_notification">දැනුම්දීම අත්හදා බලන්න</string>
+    <string
+        name="route_settings_hijri_calendar_offset_days"
+    >හිජ්රි දින දර්ශක අපගමනය</string>
+    <string
+        name="route_settings_test_notification"
+    >දැනුම්දීම අත්හදා බලන්න</string>
     <string name="route_settings_section_methodology">ක්රමවේදය</string>
-    <string name="route_settings_section_methodology_details">යෙදුමේ ප්‍රාර්ථනා වේලා පහත සැකසුම් අනුව ගණනය කර පිළිගැන්වෙයි.</string>
+    <string
+        name="route_settings_section_methodology_details"
+    >යෙදුමේ ප්‍රාර්ථනා වේලා පහත සැකසුම් අනුව ගණනය කර පිළිගැන්වෙයි.</string>
     <string name="route_settings_section_notifications">දැනුම්දීම</string>
-    <string name="route_settings_section_notifications_details">ප්‍රාර්ථනා දැන්වීම් සක්‍රීය හෝ අක්‍රිය කරන්න සහ ප්‍රාර්ථනා වේලාවට පෙර දැන්වීම් ලබා ගැනීමට ඔබට අවශ්‍ය ප්‍රමාදය සකසන්න.</string>
-    <string name="route_settings_section_corrections_details">අවශ්‍ය විටෙක යෙදුමේ පෙන්වා ඇති අගයන් නිවැරදි කිරීමට මෙම සැකසුම් භාවිතා කරන්න (උදා: හිජ්රි දින දර්ශනය)</string>
+    <string
+        name="route_settings_section_notifications_details"
+    >ප්‍රාර්ථනා දැන්වීම් සක්‍රීය හෝ අක්‍රිය කරන්න සහ ප්‍රාර්ථනා වේලාවට පෙර දැන්වීම් ලබා ගැනීමට ඔබට අවශ්‍ය ප්‍රමාදය සකසන්න.</string>
+    <string
+        name="route_settings_section_corrections_details"
+    >අවශ්‍ය විටෙක යෙදුමේ පෙන්වා ඇති අගයන් නිවැරදි කිරීමට මෙම සැකසුම් භාවිතා කරන්න (උදා: හිජ්රි දින දර්ශනය)</string>
     <string name="route_settings_section_development">දෝෂහරණ</string>
-    <string name="route_settings_section_development_details">මෙම යෙදුම MIT බලපත්‍රය යටතේ විවෘත මූලාශ්‍ර සහ නිදහස්ව භාවිතා කළ හැකි එකකි, සහයෝගය ලබා දීමට හෝ අදහස් හුවමාරු කර යෙදුම වැඩි දියුණු කිරීමට ඔබව ආරාධනා කරයි. මූලාශ්‍ර කේතය පිළිබඳ විමසා බලන්න හෝ දායකවීමට මෙතනින් පිවිසෙන්න.</string>
-    <string name="route_settings_open_github">GitHub සටහන් පොත විවෘත කරන්න</string>
-    <string name="route_settings_read_privacy">රහස්‍යතා ප්‍රතිපත්තිය කියවන්න</string>
+    <string
+        name="route_settings_section_development_details"
+    >මෙම යෙදුම MIT බලපත්‍රය යටතේ විවෘත මූලාශ්‍ර සහ නිදහස්ව භාවිතා කළ හැකි එකකි, සහයෝගය ලබා දීමට හෝ අදහස් හුවමාරු කර යෙදුම වැඩි දියුණු කිරීමට ඔබව ආරාධනා කරයි. මූලාශ්‍ර කේතය පිළිබඳ විමසා බලන්න හෝ දායකවීමට මෙතනින් පිවිසෙන්න.</string>
+    <string
+        name="route_settings_open_github"
+    >GitHub සටහන් පොත විවෘත කරන්න</string>
+    <string
+        name="route_settings_read_privacy"
+    >රහස්‍යතා ප්‍රතිපත්තිය කියවන්න</string>
     <string name="prayers_type_fajr">ෆජ්ර්</string>
     <string name="prayers_type_shuruk">හිරුඋදාව</string>
     <string name="prayers_type_dhohr">ලුහර්</string>
@@ -39,10 +60,18 @@
     <string name="route_home_title">යාඥා වේලාවන්</string>
     <string name="route_home_go_to_today">අද වෙත යන්න</string>
     <string name="route_home_method_label">ක්‍රමවේදය: %s</string>
-    <string name="notification_permission_title">යාඥා වේලාවන් සමඟ යාවත්කාලීනව සිටින්න</string>
-    <string name="notification_permission_message">දවස පුරා යාඥා වේලාවන් සඳහා කාලෝචිත සිහිකැඳවීම් ලබා ගන්න. සෑම යාඥා වේලාවකටම පෙර අපි ඔබට දැනුම් දෙන්නෙමු එබැවින් ඔබට කිසිදු යාඥාවක් මග හැරෙන්නේ නැත.</string>
-    <string name="notification_permission_location">ඔබේ ප්‍රදේශය සඳහා වඩාත් නිවැරදි යාඥා වේලාවන් ස්වයංක්‍රීයව සැකසීමට අපට ඔබේ ස්ථානය අවශ්‍ය වේ.</string>
-    <string name="notification_permission_enable">දැනුම්දීම් සක්‍රීය කරන්න</string>
+    <string
+        name="notification_permission_title"
+    >යාඥා වේලාවන් සමඟ යාවත්කාලීනව සිටින්න</string>
+    <string
+        name="notification_permission_message"
+    >දවස පුරා යාඥා වේලාවන් සඳහා කාලෝචිත සිහිකැඳවීම් ලබා ගන්න. සෑම යාඥා වේලාවකටම පෙර අපි ඔබට දැනුම් දෙන්නෙමු එබැවින් ඔබට කිසිදු යාඥාවක් මග හැරෙන්නේ නැත.</string>
+    <string
+        name="notification_permission_location"
+    >ඔබේ ප්‍රදේශය සඳහා වඩාත් නිවැරදි යාඥා වේලාවන් ස්වයංක්‍රීයව සැකසීමට අපට ඔබේ ස්ථානය අවශ්‍ය වේ.</string>
+    <string
+        name="notification_permission_enable"
+    >දැනුම්දීම් සක්‍රීය කරන්න</string>
     <string name="notification_permission_later">පසුව</string>
     <string name="next_prayer_widget_name">මීළඟ යාඥා</string>
     <string name="next_prayer_widget_title">මීළඟ යාඥා වේලාව</string>
@@ -52,7 +81,9 @@
     <string name="route_settings_open_website">https://prayertime.lk</string>
     <string name="route_settings_section_corrections">නිවැරදි කිරීම්</string>
     <string name="hijri_calendar_offset_template">දින %s</string>
-    <string name="route_settings_notifications_before_adhan">ඉකාමා වේලාවට පෙර විනාඩි</string>
+    <string
+        name="route_settings_notifications_before_adhan"
+    >ඉකාමා වේලාවට පෙර විනාඩි</string>
     <string name="notification_body">%1$s යාඥාව සඳහා %2$s දී වේලාව</string>
     <string name="notification_expanded_title">ඉකාමා පසුපසු ගණනය</string>
 </resources>

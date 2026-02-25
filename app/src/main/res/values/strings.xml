@@ -10,6 +10,9 @@
     <string name="route_compass_priority_high">Precision: High</string>
     <string name="route_compass_priority_medium">Precision: Medium</string>
     <string name="route_compass_priority_low">Precision: Low</string>
+    <string
+        name="route_compass_priority_unreliable"
+    >Precision: Unreliable</string>
     <string name="route_compass_priority_error">Precision: Error</string>
     <string name="route_compass_direction_n">N</string>
     <string name="route_compass_direction_ne">NE</string>
@@ -61,6 +64,9 @@
     <string name="prayers_method_acju">ACJU Method</string>
     <string name="notification_offset_template">%d mins</string>
     <string name="notification_offset_disabled">Disabled</string>
+    <string name="route_settings_notification_sound">Notification sound</string>
+    <string name="notification_sound_default">Default</string>
+    <string name="notification_sound_silent">Silent</string>
     <string name="hijri_calendar_offset_template">%s days</string>
     <string name="hijri_calendar_offset_disabled">Disabled</string>
     <string name="route_home_title">Prayer Times</string>

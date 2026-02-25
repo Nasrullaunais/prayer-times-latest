@@ -27,14 +27,16 @@ class HijriCalendarOffset(val offset: Int) {
 
     companion object {
         /**
-         * DISABLED_OFFSET is the default offset (no adjustment to Hijri date).
+         * DISABLED_OFFSET represents no adjustment to the Hijri date (zero offset).
          */
         const val DISABLED_OFFSET: Int = 0
 
         /**
-         * DEFAULT_OFFSET is the default offset (no adjustment).
+         * DEFAULT_OFFSET is the default offset applied on first launch (-1 day).
+         * Hijri dates in Sri Lanka typically start one day earlier compared to
+         * the astronomical calculation, so -1 is a sensible default.
          */
-        const val DEFAULT_OFFSET: Int = DISABLED_OFFSET
+        const val DEFAULT_OFFSET: Int = -1
 
         /**
          * MIN_OFFSET is the minimum offset in days (can adjust -3 days).
@@ -71,7 +73,7 @@ class HijriCalendarOffset(val offset: Int) {
          * get returns the notification offset.
          */
         fun get(context: Context): HijriCalendarOffset {
-            val offset = getIntegerSync(context, STORE_KEY, DISABLED_OFFSET)
+            val offset = getIntegerSync(context, STORE_KEY, DEFAULT_OFFSET)
             return HijriCalendarOffset(offset)
         }
     }

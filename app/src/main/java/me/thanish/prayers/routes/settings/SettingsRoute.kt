@@ -36,6 +36,7 @@ import me.thanish.prayers.device.RequestPermission
 import me.thanish.prayers.domain.GlobalPrayerOffset
 import me.thanish.prayers.domain.HijriCalendarOffset
 import me.thanish.prayers.domain.NotificationOffset
+import me.thanish.prayers.domain.NotificationSound
 import me.thanish.prayers.domain.PrayerNotificationOffsets
 import me.thanish.prayers.domain.PrayerTimeCity
 import me.thanish.prayers.domain.PrayerTimeMethod
@@ -48,12 +49,14 @@ import me.thanish.prayers.routes.settings.components.GlobalPrayerOffsetSlider
 import me.thanish.prayers.routes.settings.components.HijriCalendarOffsetSlider
 import me.thanish.prayers.routes.settings.components.SelectCityDropdown
 import me.thanish.prayers.routes.settings.components.SelectMethodDropdown
+import me.thanish.prayers.routes.settings.components.SelectNotificationSoundButton
 import me.thanish.prayers.routes.settings.components.SelectOffsetToggle
 import me.thanish.prayers.routes.settings.components.SettingsSectionWithTitle
 import me.thanish.prayers.routes.settings.components.TestNotificationButton
 import me.thanish.prayers.theme.PrayersTheme
 import me.thanish.prayers.worker.NotificationWorker
 import me.thanish.prayers.worker.SchedulerWorker
+import me.thanish.prayers.widget.prayergrid.PrayerGridWidgetAlarmReceiver
 
 /**
  * Describes the route to use with navigation.
@@ -76,10 +79,21 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
     var globalOffset by remember { mutableStateOf(GlobalPrayerOffset.get(context)) }
     var hijriOffset by remember { mutableStateOf(HijriCalendarOffset.get(context)) }
     var prayerOffsets by remember { mutableStateOf(PrayerNotificationOffsets.get(context)) }
+    var notificationSound by remember { mutableStateOf(NotificationSound.get(context)) }
 
     val onCityChange = { selectedCity: PrayerTimeCity ->
         city = selectedCity
         PrayerTimeCity.set(context, selectedCity)
+
+        // Force widget reschedule for new city so alarms reflect new times
+        coroutineScope.launch(Dispatchers.IO) {
+            try {
+                PrayerGridWidgetAlarmReceiver.forceReschedule(context)
+            } catch (_: Exception) {
+                // best-effort; ignore failures
+            }
+        }
+
         if (NotificationOffset.isEnabled(context)) {
             coroutineScope.launch(Dispatchers.IO) {
                 SchedulerWorker.schedule(nav.context, method, city)
@@ -90,11 +104,22 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
     val onMethodChange = { selectedMethod: PrayerTimeMethod ->
         method = selectedMethod
         PrayerTimeMethod.set(context, selectedMethod)
+
         // When switching to old_method, force city to Colombo
         if (selectedMethod == PrayerTimeMethod.old_method && city != PrayerTimeCity.colombo) {
             city = PrayerTimeCity.colombo
             PrayerTimeCity.set(context, PrayerTimeCity.colombo)
         }
+
+        // Force widget reschedule for new method so alarms reflect new times
+        coroutineScope.launch(Dispatchers.IO) {
+            try {
+                PrayerGridWidgetAlarmReceiver.forceReschedule(context)
+            } catch (_: Exception) {
+                // best-effort; ignore failures
+            }
+        }
+
         if (NotificationOffset.isEnabled(context)) {
             coroutineScope.launch(Dispatchers.IO) {
                 SchedulerWorker.schedule(nav.context, method, city)
@@ -125,11 +150,28 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
     val onHijriOffsetChange = { selectedOffset: HijriCalendarOffset ->
         hijriOffset = selectedOffset
         HijriCalendarOffset.set(context, selectedOffset)
+        coroutineScope.launch(Dispatchers.IO) {
+            try {
+                PrayerGridWidgetAlarmReceiver.forceReschedule(context)
+            } catch (_: Exception) {}
+        }
+        Unit
     }
 
     val onPrayerOffsetChange = { prayerType: PrayerTimeType, newOffset: Int ->
         prayerOffsets = prayerOffsets.withOffset(prayerType, newOffset)
         PrayerNotificationOffsets.setForPrayer(context, prayerType, newOffset)
+    }
+
+    val onNotificationSoundChange = { selectedSound: NotificationSound ->
+        notificationSound = selectedSound
+        NotificationSound.set(context, selectedSound)
+        // Recreate the notification channel with the new sound — done on IO to avoid
+        // any risk of blocking the main thread with DataStore reads inside initialize().
+        coroutineScope.launch(Dispatchers.IO) {
+            NotificationWorker.initialize(context, selectedSound)
+        }
+        Unit
     }
 
     val onTestNotification = { delay: Long ->
@@ -167,6 +209,8 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
         onHijriOffsetChange,
         prayerOffsets,
         onPrayerOffsetChange,
+        notificationSound,
+        onNotificationSoundChange,
         onTestNotification,
         modifier
     )
@@ -186,6 +230,8 @@ fun SettingsRouteView(
     onHijriOffsetChange: (HijriCalendarOffset) -> Unit,
     prayerOffsets: PrayerNotificationOffsets,
     onPrayerOffsetChange: (PrayerTimeType, Int) -> Unit,
+    notificationSound: NotificationSound,
+    onNotificationSoundChange: (NotificationSound) -> Unit,
     onTestNotification: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -208,6 +254,7 @@ fun SettingsRouteView(
             descriptionText = stringResource(R.string.route_settings_section_notifications_details),
         ) {
             SelectOffsetToggle(offset, onOffsetChange)
+            SelectNotificationSoundButton(notificationSound, onNotificationSoundChange)
             GlobalPrayerOffsetSlider(globalOffset, onGlobalOffsetChange)
             AdvancedNotificationSettings(
                 enabled = offset.isEnabled(),
@@ -246,12 +293,14 @@ fun SettingsRoutePreview() {
     val globalOffset = GlobalPrayerOffset(0)
     val hijriOffset = HijriCalendarOffset(0)
     val prayerOffsets = PrayerNotificationOffsets()
+    val notificationSound = NotificationSound(null)
     val onCityChange: (PrayerTimeCity) -> Unit = {}
     val onMethodChange: (PrayerTimeMethod) -> Unit = {}
     val onOffsetChange: (NotificationOffset) -> Unit = {}
     val onGlobalOffsetChange: (GlobalPrayerOffset) -> Unit = {}
     val onHijriOffsetChange: (HijriCalendarOffset) -> Unit = {}
     val onPrayerOffsetChange: (PrayerTimeType, Int) -> Unit = { _, _ -> }
+    val onNotificationSoundChange: (NotificationSound) -> Unit = {}
     val onTestNotification: (Long) -> Unit = {}
 
     PrayersTheme {
@@ -269,6 +318,8 @@ fun SettingsRoutePreview() {
                 onHijriOffsetChange,
                 prayerOffsets,
                 onPrayerOffsetChange,
+                notificationSound,
+                onNotificationSoundChange,
                 onTestNotification,
                 modifier = Modifier.padding(innerPadding)
             )

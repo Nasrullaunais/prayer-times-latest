@@ -36,13 +36,16 @@ class PrayerGridWidgetUpdateWorker(
         private const val WORK_NAME = "PrayerGridWidgetUpdateWorker"
 
         /**
-         * Schedule periodic widget updates every 15 minutes (Android minimum for periodic work).
-         * For more frequent updates, the widget uses a DataStore with 30-second refresh interval.
-         * Initial delay is minimized to ensure quick first update.
+         * Schedule periodic widget updates every 30 minutes as a safety net.
+         *
+         * Primary updates are driven by exact one-time alarms scheduled around prayer times.
+         * This periodic worker (30 min) ensures the widget still refreshes if alarms are missed
+         * (for example after a reboot or alarm cancellation on some devices). We use KEEP so
+         * repeated attempts to schedule from different parts of the app won't replace an existing worker.
          */
         fun schedulePeriodicUpdates(context: Context) {
             val updateRequest = PeriodicWorkRequestBuilder<PrayerGridWidgetUpdateWorker>(
-                repeatInterval = 15,
+                repeatInterval = 30,
                 repeatIntervalTimeUnit = TimeUnit.MINUTES
             )
                 .setInitialDelay(0, TimeUnit.SECONDS)
@@ -50,7 +53,7 @@ class PrayerGridWidgetUpdateWorker(
 
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 WORK_NAME,
-                ExistingPeriodicWorkPolicy.REPLACE,
+                ExistingPeriodicWorkPolicy.KEEP,
                 updateRequest
             )
         }

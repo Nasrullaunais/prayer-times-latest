@@ -1,7 +1,6 @@
 package me.thanish.prayers.widget.prayergrid
 
 import android.content.Context
-import android.os.Build
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -33,19 +32,10 @@ class PrayerGridWidget : GlanceAppWidget() {
             val onClickAction = actionRunCallback<RefreshPrayerGridAction>()
             val size = LocalSize.current
 
-            // Calculate padding compensation for different Android versions and launchers
-            val needsPaddingCompensation = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
-            val compensationPadding = if (needsPaddingCompensation) {
-                0.dp
-            } else {
-                0.dp
-            }
-
             GlanceTheme(GlanceTheme.colors) {
                 Box(
                     modifier = GlanceModifier
                         .fillMaxSize()
-                        .padding(compensationPadding)
                         .cornerRadius(16.dp)
                         .background(GlanceTheme.colors.surface)
                         .clickable(onClick = onClickAction)

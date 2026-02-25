@@ -28,14 +28,19 @@ fun CurrentHeading(onHeadingChanged: (Float, Int) -> Unit) {
         val sensorEventListener = object : SensorEventListener {
             private var gravity: FloatArray? = null
             private var magnetic: FloatArray? = null
-            private var priority = arrayOf(0, 0)
+            private var priority = arrayOf(
+                SensorManager.SENSOR_STATUS_UNRELIABLE,
+                SensorManager.SENSOR_STATUS_UNRELIABLE
+            )
 
             override fun onSensorChanged(event: SensorEvent) {
                 if (event.sensor.type == Sensor.TYPE_ACCELEROMETER) {
                     gravity = event.values.clone()
+                    priority[0] = event.accuracy
                 }
                 if (event.sensor.type == Sensor.TYPE_MAGNETIC_FIELD) {
                     magnetic = event.values.clone()
+                    priority[1] = event.accuracy
                 }
                 if (gravity == null || magnetic == null) {
                     return

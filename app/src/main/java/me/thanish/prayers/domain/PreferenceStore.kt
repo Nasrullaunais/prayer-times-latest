@@ -73,3 +73,22 @@ fun getLongSync(context: Context, key: Preferences.Key<Long>, default: Long): Lo
     }
 }
 
+/**
+ * setStringSync stores the string value on device for the given key.
+ */
+fun setStringSync(context: Context, key: Preferences.Key<String>, value: String) {
+    runBlocking {
+        context.dataStore.edit { it[key] = value }
+    }
+}
+
+/**
+ * getStringSync returns the string value stored on device for the given key.
+ */
+fun getStringSync(context: Context, key: Preferences.Key<String>, default: String): String {
+    return runBlocking {
+        val flow = context.dataStore.data.map { it[key] ?: default }
+        flow.firstOrNull() ?: default
+    }
+}
+

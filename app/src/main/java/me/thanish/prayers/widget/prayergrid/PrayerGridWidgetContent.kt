@@ -1,10 +1,10 @@
 package me.thanish.prayers.widget.prayergrid
 
 import android.content.Context
-import android.util.TypedValue
+import android.os.SystemClock
+import android.util.Log
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
@@ -24,6 +24,7 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -38,52 +39,97 @@ import java.time.chrono.HijrahDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+private const val TAG = "PrayerGridContent"
+
+/** Iqamah countdown duration: 10 minutes after adhan */
+private const val COUNTDOWN_DURATION_MILLIS = 10 * 60 * 1000L
+
+/**
+ * Finds the prayer currently in its iqamah countdown window (if any).
+ * Returns the prayer and the remaining millis, or null if no countdown is active.
+ */
+private fun findActiveCountdown(prayerTable: PrayerTimeTable): Pair<PrayerTime, Long>? {
+    val now = System.currentTimeMillis()
+    for (prayer in prayerTable.toList()) {
+        if (prayer.type == PrayerTimeType.shuruk) continue
+        val start = prayer.getEpochMilli()
+        val end = start + COUNTDOWN_DURATION_MILLIS
+        if (now in start until end) {
+            return prayer to (end - now)
+        }
+    }
+    return null
+}
+
 @Composable
 fun PrayerGridWidgetContent(prayerTable: PrayerTimeTable, providedSize: androidx.compose.ui.unit.DpSize) {
     val context = LocalContext.current
-    // Get the next prayer that hasn't started yet
-    val nextPrayer = PrayerTime.getNextPrayer(context, prayerTable.method, prayerTable.city)
 
-    // Dynamic scaling logic
-    // We use a reference size of 310dp x 160dp (typical 4x2 widget size)
-    // We clamp the scale to prevent the UI from becoming too small or too large
-    val width = providedSize.width.value
-    val height = providedSize.height.value
-    val widthScale = width / 310f
-    val heightScale = height / 160f
-    val scale = kotlin.math.min(widthScale, heightScale).coerceIn(0.75f, 1.3f)
+    // Detect countdown state
+    val countdown = findActiveCountdown(prayerTable)
+    val prayerInCountdown = countdown?.first
+    val remainingMillis = countdown?.second ?: 0L
+
+    Log.d(TAG, if (prayerInCountdown != null)
+        "Countdown active: ${prayerInCountdown.type.name} — ${remainingMillis / 1000}s left"
+    else "No countdown active")
+
+    // Determine "next prayer" for the grid highlight.
+    // During countdown the current adhan prayer is ongoing, so highlight the one after it.
+    val nextPrayer = if (prayerInCountdown != null) {
+        PrayerTime.getNext(context, prayerTable.method, prayerTable.city, 10)
+            .firstOrNull { it.time.isAfter(prayerInCountdown.time.plusMinutes(1)) }
+            ?: PrayerTime.getNextPrayer(context, prayerTable.method, prayerTable.city)
+    } else {
+        PrayerTime.getNextPrayer(context, prayerTable.method, prayerTable.city)
+    }
+
+    // Dynamic scaling based on widget size (reference: 310×160 dp)
+    val widthScale = providedSize.width.value / 310f
+    val heightScale = providedSize.height.value / 160f
+    val textScale = kotlin.math.min(widthScale, heightScale).coerceIn(0.75f, 1.4f)
+    val paddingScale = (((widthScale + heightScale) / 2f) * 0.95f).coerceIn(0.75f, 1.4f)
 
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .padding((12 * scale).dp)
+            .padding((12 * paddingScale).dp)
             .clickable(actionStartActivity(android.content.Intent(context, MainActivity::class.java))),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Top Row: Date and Hijri
         TopRow(
             prayerTable = prayerTable,
             context = context,
-            scale = scale,
-            modifier = GlanceModifier.padding(bottom = (8 * scale).dp)
+            textScale = textScale,
+            paddingScale = paddingScale,
+            modifier = GlanceModifier.padding(bottom = (4 * paddingScale).dp)
         )
 
-        // Middle: Grid of prayers
-        PrayerGrid(
-            prayerTable = prayerTable,
-            nextPrayer = nextPrayer,
-            scale = scale,
-            modifier = GlanceModifier.defaultWeight()
-        )
+        Spacer(modifier = GlanceModifier.height((4 * paddingScale).dp))
 
-        Spacer(modifier = GlanceModifier.height((4 * scale).dp))
+        Column(
+            modifier = GlanceModifier.defaultWeight(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PrayerGrid(
+                prayerTable = prayerTable,
+                nextPrayer = nextPrayer,
+                textScale = textScale,
+                paddingScale = paddingScale,
+                modifier = GlanceModifier
+            )
+        }
 
-        // Bottom: Location and Next Prayer Countdown
+        Spacer(modifier = GlanceModifier.height((4 * paddingScale).dp))
+
         BottomRow(
             prayerTable = prayerTable,
             nextPrayer = nextPrayer,
+            prayerInCountdown = prayerInCountdown,
+            remainingMillis = remainingMillis,
             context = context,
-            scale = scale
+            textScale = textScale,
+            paddingScale = paddingScale
         )
     }
 }
@@ -92,15 +138,15 @@ fun PrayerGridWidgetContent(prayerTable: PrayerTimeTable, providedSize: androidx
 private fun TopRow(
     prayerTable: PrayerTimeTable,
     context: Context,
-    scale: Float,
+    textScale: Float,
+    paddingScale: Float,
     modifier: GlanceModifier = GlanceModifier
 ) {
-    val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMMM d", Locale.getDefault())
+    val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
     val dateString = prayerTable.date.format(dateFormatter)
 
     val offsetDays = HijriCalendarOffset.get(context).offset.toLong()
     val hijrahDate = HijrahDate.from(prayerTable.date.plusDays(offsetDays))
-    // Use default locale for Hijri date to attempt to match system language (e.g. English month names)
     val hijriFormatter = DateTimeFormatter.ofPattern("MMMM d", Locale.getDefault())
     val hijriString = hijrahDate.format(hijriFormatter)
 
@@ -112,7 +158,7 @@ private fun TopRow(
             text = dateString,
             style = TextStyle(
                 color = GlanceTheme.colors.onSurface,
-                fontSize = (14 * scale).sp,
+                fontSize = (14 * textScale).sp,
                 fontWeight = FontWeight.Medium
             )
         )
@@ -123,7 +169,7 @@ private fun TopRow(
             text = hijriString,
             style = TextStyle(
                 color = GlanceTheme.colors.onSurfaceVariant,
-                fontSize = (14 * scale).sp
+                fontSize = (14 * textScale).sp
             )
         )
     }
@@ -133,7 +179,8 @@ private fun TopRow(
 private fun PrayerGrid(
     prayerTable: PrayerTimeTable,
     nextPrayer: PrayerTime,
-    scale: Float,
+    textScale: Float,
+    paddingScale: Float,
     modifier: GlanceModifier
 ) {
     val prayers = listOf(
@@ -149,23 +196,30 @@ private fun PrayerGrid(
             .fillMaxWidth()
             .background(GlanceTheme.colors.surfaceVariant)
             .cornerRadius(16.dp)
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = 4.dp, vertical = (6 * paddingScale).dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         prayers.forEach { prayer ->
             PrayerItem(
                 prayer = prayer,
-                // More precise comparison: match both type and time to avoid highlighting multiple prayers
+                // Match exact prayer instance
                 isNext = prayer.type == nextPrayer.type && prayer.time == nextPrayer.time,
-                scale = scale,
-                modifier = GlanceModifier.defaultWeight().padding(vertical = (8 * scale).dp)
+                textScale = textScale,
+                paddingScale = paddingScale,
+                modifier = GlanceModifier.defaultWeight().padding(vertical = (4 * paddingScale).dp)
             )
         }
     }
 }
 
 @Composable
-private fun PrayerItem(prayer: PrayerTime, isNext: Boolean, scale: Float, modifier: GlanceModifier) {
+private fun PrayerItem(
+    prayer: PrayerTime,
+    isNext: Boolean,
+    textScale: Float,
+    paddingScale: Float,
+    modifier: GlanceModifier
+) {
     val context = LocalContext.current
     val timeFormatter = DateTimeFormatter.ofPattern("h:mm")
 
@@ -178,30 +232,33 @@ private fun PrayerItem(prayer: PrayerTime, isNext: Boolean, scale: Float, modifi
             text = prayer.type.getLabel(context),
             style = TextStyle(
                 color = GlanceTheme.colors.onSurfaceVariant,
-                fontSize = (13 * scale).sp,
+                fontSize = (13 * textScale).sp,
                 fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal
             )
         )
 
-        Spacer(modifier = GlanceModifier.height((4 * scale).dp))
+        Spacer(modifier = GlanceModifier.height((4 * paddingScale).dp))
 
-        var boxModifier = GlanceModifier.cornerRadius((8 * scale).dp)
+        // Create base box modifier with corner radius
+        var boxModifier = GlanceModifier.cornerRadius((8 * paddingScale).dp)
+
+        // Explicitly handle both states
         if (isNext) {
             boxModifier = boxModifier.background(GlanceTheme.colors.primary)
         } else {
-            boxModifier = boxModifier.background(Color.Transparent)
+            boxModifier = boxModifier.background(androidx.compose.ui.graphics.Color.Transparent)
         }
 
         Box(
             modifier = boxModifier
-                .padding(horizontal = (8 * scale).dp, vertical = (4 * scale).dp),
+                .padding(horizontal = (8 * paddingScale).dp, vertical = (4 * paddingScale).dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = prayer.time.format(timeFormatter),
                 style = TextStyle(
                     color = if (isNext) GlanceTheme.colors.onPrimary else GlanceTheme.colors.onSurfaceVariant,
-                    fontSize = (15 * scale).sp,
+                    fontSize = (15 * textScale).sp,
                     fontWeight = FontWeight.Bold
                 )
             )
@@ -213,99 +270,74 @@ private fun PrayerItem(prayer: PrayerTime, isNext: Boolean, scale: Float, modifi
 private fun BottomRow(
     prayerTable: PrayerTimeTable,
     nextPrayer: PrayerTime,
+    prayerInCountdown: PrayerTime?,
+    remainingMillis: Long,
     context: Context,
-    scale: Float,
+    textScale: Float,
+    paddingScale: Float,
     modifier: GlanceModifier = GlanceModifier
 ) {
-    val now = System.currentTimeMillis()
-    val iqamahTargetDelay = 10 * 60 * 1000L
-    val maxDisplayDelay = 15 * 60 * 1000L
+    val isCountdownActive = prayerInCountdown != null
 
-    // Check if we're in the iqamah window (prayer time to 15 minutes after)
-    val currentIqamahPrayer = prayerTable.toList().firstOrNull { prayer ->
-        // Skip shuruk as it doesn't have iqamah
-        if (prayer.type == PrayerTimeType.shuruk) return@firstOrNull false
-        val prayerTimeMillis = prayer.getEpochMilli()
-        // Check if current time is within the iqamah window
-        now >= prayerTimeMillis && now < (prayerTimeMillis + maxDisplayDelay)
-    }
+    // Green during countdown, default otherwise — no intermediate colors
+    val bgColor = if (isCountdownActive)
+        ColorProvider(androidx.compose.ui.graphics.Color(0xFF4CAF50))
+    else
+        GlanceTheme.colors.surfaceVariant
 
-    if (currentIqamahPrayer != null) {
-        val prayerTimeMillis = currentIqamahPrayer.getEpochMilli()
-        val iqamahTimeMillis = prayerTimeMillis + iqamahTargetDelay
-        val stopTimeMillis = prayerTimeMillis + maxDisplayDelay
+    val contentColor = if (isCountdownActive)
+        ColorProvider(androidx.compose.ui.graphics.Color.White)
+    else
+        GlanceTheme.colors.onSurfaceVariant
 
-        // Schedule update at Iqamah time (to switch to red) if we haven't passed it yet
-        if (now < iqamahTimeMillis) {
-            PrayerGridWidgetAlarmReceiver.scheduleOneTimeUpdate(context, iqamahTimeMillis, 0)
-        }
-        // Schedule update at Stop time (to switch back to normal view)
-        PrayerGridWidgetAlarmReceiver.scheduleOneTimeUpdate(context, stopTimeMillis, 1)
+    val methodLabel = prayerTable.method.getLabel(context)
 
-        // OPTIMIZATION: Stop repeating updates while Chronometer is running to save battery
-        PrayerGridWidgetAlarmReceiver.cancelRepeatingUpdates(context)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(bgColor)
+            .cornerRadius(16.dp)
+            .padding(vertical = (12 * paddingScale).dp, horizontal = (16 * paddingScale).dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Left: method | city
+        Text(
+            text = "$methodLabel | ${prayerTable.city.getLabel(context)}",
+            style = TextStyle(
+                color = contentColor,
+                fontSize = (12 * textScale).sp,
+                fontWeight = FontWeight.Medium
+            )
+        )
 
-        val isOvertime = now >= iqamahTimeMillis
-        val backgroundColor = if (isOvertime) Color(0xFFB00020) else Color(0xFF2E7D32)
-        val prayerName = currentIqamahPrayer.type.getLabel(context)
+        Spacer(modifier = GlanceModifier.defaultWeight())
 
-        Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .background(ColorProvider(backgroundColor))
-                .cornerRadius(16.dp)
-                .padding(vertical = (12 * scale).dp, horizontal = (16 * scale).dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        // Right: single AndroidRemoteViews embedding both the prayer name label and the
+        // live-ticking Chronometer — rendered in one unified RemoteViews tree so both
+        // TextViews share the same font pipeline and stay vertically aligned.
+        if (prayerInCountdown != null) {
+            val chronometerBase = SystemClock.elapsedRealtime() + remainingMillis
+            // Prayer name is embedded in the Chronometer format string so the label and
+            // ticking countdown are a single text element — no layout container needed,
+            // no alignment issues, safe on all launchers including MIUI.
+            val prayerLabel = prayerInCountdown.type.getLabel(context)
+            val remoteViews = RemoteViews(context.packageName, R.layout.widget_countdown_timer).apply {
+                setChronometer(R.id.countdown_chronometer, chronometerBase, "$prayerLabel  %s", true)
+                setFloat(R.id.countdown_chronometer, "setTextSize", 13f * textScale)
+            }
             AndroidRemoteViews(
-                remoteViews = RemoteViews(context.packageName, R.layout.widget_iqamah_countdown).apply {
-                    // Set Prayer Name
-                    setTextViewText(R.id.iqamah_prayer_name, prayerName)
-                    setTextViewTextSize(R.id.iqamah_prayer_name, TypedValue.COMPLEX_UNIT_SP, 13 * scale)
-
-                    // Set Countdown
-                    setChronometer(
-                        R.id.iqamah_countdown,
-                        android.os.SystemClock.elapsedRealtime() + (iqamahTimeMillis - now),
-                        "%s",
-                        true
-                    )
-                    setTextViewTextSize(R.id.iqamah_countdown, TypedValue.COMPLEX_UNIT_SP, 13 * scale)
-                },
-                modifier = GlanceModifier.fillMaxWidth()
+                remoteViews = remoteViews,
+                modifier = GlanceModifier
+                    .width((150 * textScale).dp)
+                    .height((24 * textScale).dp)
             )
-        }
-    } else {
-        // Ensure repeating updates are active for accurate "time until" display
-        PrayerGridWidgetAlarmReceiver.scheduleRepeatingUpdates(context)
-
-        Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .background(GlanceTheme.colors.surfaceVariant)
-                .cornerRadius(16.dp)
-                .padding(vertical = (12 * scale).dp, horizontal = (16 * scale).dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        } else {
             Text(
-                text = prayerTable.city.getLabel(context),
+                text = "Next: ${nextPrayer.type.getLabel(context)}",
                 style = TextStyle(
-                    color = GlanceTheme.colors.onSurfaceVariant,
-                    fontSize = (13 * scale).sp
-                )
-            )
-
-            Spacer(modifier = GlanceModifier.defaultWeight())
-
-            // Recalculate time until next prayer for accurate display
-            val untilString = nextPrayer.getUntilString(context)
-
-            Text(
-                text = "${nextPrayer.type.getLabel(context)} $untilString",
-                style = TextStyle(
-                    color = GlanceTheme.colors.onSurfaceVariant,
-                    fontSize = (13 * scale).sp,
-                    fontWeight = FontWeight.Medium
+                    color = contentColor,
+                    fontSize = (13 * textScale).sp,
+                    fontWeight = FontWeight.Bold
                 )
             )
         }
