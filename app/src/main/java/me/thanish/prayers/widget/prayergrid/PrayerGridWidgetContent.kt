@@ -242,6 +242,9 @@ private fun BottomRow(
         // Schedule update at Stop time (to switch back to normal view)
         PrayerGridWidgetAlarmReceiver.scheduleOneTimeUpdate(context, stopTimeMillis, 1)
 
+        // OPTIMIZATION: Stop repeating updates while Chronometer is running to save battery
+        PrayerGridWidgetAlarmReceiver.cancelRepeatingUpdates(context)
+
         val isOvertime = now >= iqamahTimeMillis
         val backgroundColor = if (isOvertime) Color(0xFFB00020) else Color(0xFF2E7D32)
         val prayerName = currentIqamahPrayer.type.getLabel(context)
@@ -273,6 +276,9 @@ private fun BottomRow(
             )
         }
     } else {
+        // Ensure repeating updates are active for accurate "time until" display
+        PrayerGridWidgetAlarmReceiver.scheduleRepeatingUpdates(context)
+
         Row(
             modifier = modifier
                 .fillMaxWidth()

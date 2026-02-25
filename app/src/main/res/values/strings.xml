@@ -2,7 +2,9 @@
     <string name="app_name">Prayers</string>
     <string name="notification_title">Time for %1$s Prayer</string>
     <string name="notification_channel_title">Prayer time</string>
-    <string name="notification_channel_description">Notifies before Iqamah time for prayers</string>
+    <string
+        name="notification_channel_description"
+    >Notifies before Iqamah time for prayers</string>
     <string name="route_compass_name">Compass</string>
     <string name="route_compass_north">North</string>
     <string name="route_compass_priority_high">Precision: High</string>
@@ -23,17 +25,29 @@
     <string name="route_settings_city">City</string>
     <string name="route_settings_method">Method</string>
     <string name="route_settings_notifications">Notifications</string>
-    <string name="route_settings_notifications_before_adhan">Minutes before iqamah</string>
-    <string name="route_settings_hijri_calendar_offset_days">Hijri calendar offset</string>
+    <string
+        name="route_settings_notifications_before_adhan"
+    >Minutes before iqamah</string>
+    <string
+        name="route_settings_hijri_calendar_offset_days"
+    >Hijri calendar offset</string>
     <string name="route_settings_test_notification">Test Notification</string>
     <string name="route_settings_section_methodology">Prayer times</string>
-    <string name="route_settings_section_methodology_details">The prayer times displayed in the app are calculated using these settings.</string>
+    <string
+        name="route_settings_section_methodology_details"
+    >The prayer times displayed in the app are calculated using these settings.</string>
     <string name="route_settings_section_notifications">Notifications</string>
-    <string name="route_settings_section_notifications_details">Turn prayer notifications on or off and customize how long before the prayer time you want to receive the notifications.</string>
+    <string
+        name="route_settings_section_notifications_details"
+    >Turn prayer notifications on or off and customize how long before the prayer time you want to receive the notifications.</string>
     <string name="route_settings_section_corrections">Corrections</string>
-    <string name="route_settings_section_corrections_details">Use these settings to correct values shown on the app when they are not accurate (eg: Hijri calendar).</string>
+    <string
+        name="route_settings_section_corrections_details"
+    >Use these settings to correct values shown on the app when they are not accurate (eg: Hijri calendar).</string>
     <string name="route_settings_section_development">Development</string>
-    <string name="route_settings_section_development_details">The app is open-source and free to use under the MIT license, inviting everyone to contribute or share feedback to help improve it. You can explore the source code or contribute via its GitHub repository.</string>
+    <string
+        name="route_settings_section_development_details"
+    >The app is open-source and free to use under the MIT license, inviting everyone to contribute or share feedback to help improve it. You can explore the source code or contribute via its GitHub repository.</string>
     <string name="route_settings_open_github">Source code on Github</string>
     <string name="route_settings_open_website">https://prayertime.lk</string>
     <string name="route_settings_read_privacy">Read privacy policy</string>
@@ -52,15 +66,21 @@
     <string name="route_home_title">Prayer Times</string>
     <string name="route_home_go_to_today">Go to Today</string>
     <string name="route_home_method_label">Method: %s</string>
-    <string name="notification_permission_title">Stay Updated with Prayer Times</string>
-    <string name="notification_permission_message">Get timely reminders for prayer times throughout the day. We\'ll notify you before each prayer time so you never miss a prayer.</string>
-    <string name="notification_permission_location">We also need your location to automatically set the most accurate prayer times for your area.</string>
+    <string
+        name="notification_permission_title"
+    >Stay Updated with Prayer Times</string>
+    <string
+        name="notification_permission_message"
+    >Get timely reminders for prayer times throughout the day. We\'ll notify you before each prayer time so you never miss a prayer.</string>
+    <string
+        name="notification_permission_location"
+    >We also need your location to automatically set the most accurate prayer times for your area.</string>
     <string name="notification_permission_enable">Enable Notifications</string>
     <string name="notification_permission_later">Maybe Later</string>
     <string name="next_prayer_widget_name">Next Prayer</string>
     <string name="next_prayer_widget_title">Next prayer time</string>
     <string name="all_prayers_widget_name">All Prayer Times</string>
-    <string name="prayers_time_until_hm">in %dh, %dmins</string>
+    <string name="prayers_time_until_hm">in %1$dh %2$dmins</string>
     <string name="prayers_time_until_m">in %dmins</string>
     <string name="notification_body">It\'s time for %1$s Prayer at %2$s</string>
     <string name="notification_expanded_title">Iqamah countdown</string>
