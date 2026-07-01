@@ -52,7 +52,7 @@ fun MainRoute(nav: NavController, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val method by remember { mutableStateOf(PrayerTimeMethod.get(context)) }
     val city by remember { mutableStateOf(PrayerTimeCity.get(context)) }
-    var date by remember { mutableStateOf(PrayerTimeTable.getDisplayDate()) }
+    var date by remember { mutableStateOf(LocalDate.now()) }
 
     val onDateChange = { selectedDate: LocalDate ->
         date = selectedDate

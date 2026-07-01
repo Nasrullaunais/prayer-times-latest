@@ -106,7 +106,7 @@ fun MainRouteContent(
         pageCount = { maximumPage + 1 }
     )
     val coroutineScope = rememberCoroutineScope()
-    val todayPage = remember { ChronoUnit.DAYS.between(INITIAL_PAGE_DATE, PrayerTimeTable.getDisplayDate()).toInt() }
+    val todayPage = remember { ChronoUnit.DAYS.between(INITIAL_PAGE_DATE, LocalDate.now()).toInt() }
     val isNotToday = pagerState.currentPage != todayPage
     var showDatePicker by remember { mutableStateOf(false) }
 

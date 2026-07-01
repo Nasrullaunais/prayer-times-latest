@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.thanish.prayers.R
 import me.thanish.prayers.domain.HijriCalendarOffset
+import me.thanish.prayers.domain.PrayerTimeTable
 import java.time.LocalDate
 import java.time.chrono.HijrahDate
 import java.time.format.DateTimeFormatter
@@ -65,5 +66,5 @@ fun getDefaultDateString(date: LocalDate): String {
 fun getHijrahDateString(date: LocalDate, context: Context): String {
     val offsetDays = HijriCalendarOffset.get(context).offset.toLong()
     val formatter = DateTimeFormatter.ofPattern("d MMM u", Locale.forLanguageTag("ar"))
-    return HijrahDate.from(date.plusDays(offsetDays)).format(formatter) + " هـ"
+    return HijrahDate.from(PrayerTimeTable.getHijriDisplayDate().plusDays(offsetDays)).format(formatter) + " هـ"
 }

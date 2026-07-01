@@ -49,6 +49,7 @@ class PrayerGridStore(
                 method = method,
                 city = city,
                 date = date,
+                displayDate = date,
                 fajr = PrayerTime(method, city, PrayerTimeType.fajr, baseTime.withHour(5).withMinute(0)),
                 shuruk = PrayerTime(method, city, PrayerTimeType.shuruk, baseTime.withHour(6).withMinute(15)),
                 dhohr = PrayerTime(method, city, PrayerTimeType.dhohr, baseTime.withHour(12).withMinute(15)),
@@ -64,7 +65,7 @@ class PrayerGridStore(
             return flow {
                 val method = PrayerTimeMethod.get(context)
                 val city = PrayerTimeCity.get(context)
-                val prayerTable = PrayerTimeTable.forDate(context, method, city, PrayerTimeTable.getDisplayDate())
+                val prayerTable = PrayerTimeTable.forToday(context, method, city)
                 Log.d(TAG, "Providing prayer table for ${prayerTable.date}")
                 emit(prayerTable)
             }.catch { e ->
@@ -76,6 +77,6 @@ class PrayerGridStore(
     override suspend fun updateData(transform: suspend (t: PrayerTimeTable) -> PrayerTimeTable): PrayerTimeTable {
         val method = PrayerTimeMethod.get(context)
         val city = PrayerTimeCity.get(context)
-        return PrayerTimeTable.forDate(context, method, city, PrayerTimeTable.getDisplayDate())
+        return PrayerTimeTable.forToday(context, method, city)
     }
 }
