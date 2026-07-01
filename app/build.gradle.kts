@@ -20,7 +20,7 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("../prayers-release-key.jks")
+            storeFile = file("prayers-release-key.jks")
             storePassword = "prayer123"
             keyAlias = "prayers-key"
             keyPassword = "prayer123"
