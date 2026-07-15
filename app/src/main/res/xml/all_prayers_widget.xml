@@ -7,7 +7,10 @@
     android:maxResizeWidth="400dp"
     android:maxResizeHeight="600dp"
     android:updatePeriodMillis="1800000"
-    android:description="@string/all_prayers_widget_name"
+    android:label="@string/all_prayers_widget_name"
+    android:description="@string/all_prayers_widget_description"
+    android:previewImage="@mipmap/ic_launcher"
+    android:previewLayout="@layout/glance_default_loading_layout"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen">

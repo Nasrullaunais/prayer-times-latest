@@ -11,14 +11,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.thanish.prayers.R
@@ -50,34 +50,34 @@ fun SelectNotificationSoundButton(
         }
     }
 
-    Column(modifier = Modifier.padding(top = 8.dp)) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
-        ) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.route_settings_notification_sound),
                 fontSize = 16.sp,
-                textAlign = TextAlign.Left,
-                modifier = Modifier.weight(1f)
+                color = MaterialTheme.colorScheme.onSurface
             )
-            Button(
-                onClick = {
-                    val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION)
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, defaultUri)
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, sound.uri)
-                    }
-                    soundPickerLauncher.launch(intent)
+        }
+        OutlinedButton(
+            onClick = {
+                val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, context.getString(R.string.route_settings_notification_sound))
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION)
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, defaultUri)
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, sound.uri)
                 }
-            ) {
-                Text(
-                    text = sound.getLabel(context),
-                    maxLines = 1
-                )
+                soundPickerLauncher.launch(intent)
             }
+        ) {
+            Text(
+                text = sound.getLabel(context),
+                maxLines = 1
+            )
         }
     }
 }

@@ -71,7 +71,13 @@
     <string name="notification_permission_later">பின்னர் செய்</string>
     <string name="next_prayer_widget_name">அடுத்த தொழுகை</string>
     <string name="next_prayer_widget_title">அடுத்த தொழுகை நேரம்</string>
+    <string name="next_prayer_widget_description">அடுத்த தொழுகை நேரத்தை ஒரே பார்வையில் காட்டுகிறது.</string>
     <string name="all_prayers_widget_name">அனைத்து தொழுகை நேரங்கள்</string>
+    <string name="all_prayers_widget_description">இன்றைய ஐந்து தொழுகை நேரங்களையும் காட்டுகிறது.</string>
+    <string name="prayer_grid_widget_name">தொழுகை கட்டம்</string>
+    <string name="prayer_grid_widget_description">அடுத்த தொழுகையை சிறப்பித்துக் காட்டும், நேரலை கவுண்ட்டவுனுடன் கூடிய சிறிய கட்டம்.</string>
+    <string name="clock_widget_name">கடிகாரம்</string>
+    <string name="clock_widget_description">அடுத்த தொழுகை நேரத்துடன் நேரலை கடிகாரம்.</string>
     <string name="prayers_time_until_hm">විනාඩි %dයි</string>
     <string name="prayers_time_until_m">%d நிமிடங்கள்</string>
     <string name="route_settings_open_website">https://prayertime.lk</string>
@@ -80,6 +86,16 @@
     <string
         name="route_settings_notifications_before_adhan"
     >ஜமாஅத்திற்கு முன் நிமிடங்கள்</string>
+    <string name="route_settings_notifications_enabled_desc">ஒவ்வொரு தொழுகை நேரத்திற்கும் நினைவூட்டல்கள் பெறுவீர்கள்</string>
+    <string name="route_settings_notifications_disabled_desc">ஒவ்வொரு தொழுகைக்கும் முன் நினைவூட்டல்கள் பெற இயக்கவும்</string>
+    <string name="route_settings_notify_timing">அறிவிப்பு நேரம்</string>
+    <string name="route_settings_notify_before">ஒவ்வொரு தொழுகைக்கும் %d நிமிடங்கள் முன் அறிவிக்கப்படும்</string>
+    <string name="route_settings_notify_after">ஒவ்வொரு தொழுகைக்கும் %d நிமிடங்கள் பின் அறிவிக்கப்படும்</string>
+    <string name="route_settings_notify_at_time">ஒவ்வொரு தொழுகை நேரத்திலும் அறிவிக்கப்படும்</string>
     <string name="notification_body">%1$s தொழுகைக்கான நேரம் %2$s</string>
     <string name="notification_expanded_title">ஜமாஅத் எதிர்பார்ப்பு</string>
+    <string name="route_settings_battery_title">பேட்டரி உகப்பாக்கம்</string>
+    <string name="route_settings_battery_exempt">பயன்பாடு பேட்டரி கட்டுப்பாடுகளிலிருந்து விலக்கப்பட்டுள்ளது. அறிவிப்புகள் நம்பகத்தன்மையுடன் செயல்படும்.</string>
+    <string name="route_settings_battery_not_exempt">பேட்டரி கட்டுப்பாடுகள் தொழுகை அறிவிப்புகளை தாமதப்படுத்தலாம் அல்லது அமைதிப்படுத்தலாம். ஒவ்வொரு தொழுகைக்கும் சரியான நேர நினைவூட்டல்களை உறுதிப்படுத்த முடக்கவும்.</string>
+    <string name="route_settings_battery_disable">பேட்டரி உகப்பாக்கத்தை முடக்கு</string>
 </resources>

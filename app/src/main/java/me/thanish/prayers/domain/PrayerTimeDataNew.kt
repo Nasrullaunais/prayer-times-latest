@@ -8,6 +8,7 @@ import com.google.gson.reflect.TypeToken
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 /**
  * Data class representing a single day's prayer times from the cleaned JSON format.
@@ -30,6 +31,8 @@ internal class PrayerTimeDataNew(
     private val data: List<DayPrayerTimes>,
     private val method: PrayerTimeMethod
 ) {
+    private val dataByMonthDay: Map<String, DayPrayerTimes> = data.associateBy { it.date }
+
     /**
      * Parse a time string in 24-hour format "HH:MM" to LocalTime
      */
@@ -37,25 +40,22 @@ internal class PrayerTimeDataNew(
         return LocalTime.parse(timeString)
     }
 
-    /**
-     * Get the day-of-year index (0-based) for a given date
-     */
-    private fun getDayOfYearIndex(date: LocalDate): Int {
-        return date.dayOfYear - 1  // Convert from 1-based to 0-based index
+    private fun getMonthDayKey(date: LocalDate): String {
+        return date.format(MONTH_DAY_FORMATTER)
     }
 
     /**
      * Get prayer times for a specific date
      */
     private fun getDayPrayerTimes(date: LocalDate): DayPrayerTimes {
-        val index = getDayOfYearIndex(date)
-        if (index < 0 || index >= data.size) {
-            val errorMsg =
-                "No data for date: $date (day of year: ${date.dayOfYear}, index: $index, data size: ${data.size})"
+        val key = getMonthDayKey(date)
+        val dayData = dataByMonthDay[key]
+        if (dayData == null) {
+            val errorMsg = "No data for date: $date (key: $key, data size: ${data.size})"
             Log.e(TAG, errorMsg)
             throw IllegalArgumentException(errorMsg)
         }
-        return data[index]
+        return dayData
     }
 
     /**
@@ -142,6 +142,7 @@ internal class PrayerTimeDataNew(
 
     companion object {
         private const val TAG = "PrayerTimeDataNew"
+        private val MONTH_DAY_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("MM-dd")
 
         /**
          * current keeps the prayer times in memory for faster access.

@@ -34,23 +34,29 @@
     <string
         name="route_settings_hijri_calendar_offset_days"
     >Hijri calendar offset</string>
+    <string name="route_settings_hijri_date_mode">Hijri date source</string>
+    <string name="route_settings_hijri_date_mode_details">Pick International or Local.</string>
+    <string name="route_settings_hijri_date_mode_international">International</string>
+    <string name="route_settings_hijri_date_mode_local">Local</string>
+    <string name="route_settings_hijri_advanced_show">Advanced Hijri Date Settings</string>
+    <string name="route_settings_hijri_advanced_hide">Hide Advanced Hijri Date Settings</string>
     <string name="route_settings_test_notification">Test Notification</string>
     <string name="route_settings_section_methodology">Prayer times</string>
     <string
         name="route_settings_section_methodology_details"
-    >The prayer times displayed in the app are calculated using these settings.</string>
+    >These settings decide your prayer times.</string>
     <string name="route_settings_section_notifications">Notifications</string>
     <string
         name="route_settings_section_notifications_details"
-    >Turn prayer notifications on or off and customize how long before the prayer time you want to receive the notifications.</string>
+    >Turn reminders on or off and choose timing.</string>
     <string name="route_settings_section_corrections">Corrections</string>
     <string
         name="route_settings_section_corrections_details"
-    >Use these settings to correct values shown on the app when they are not accurate (eg: Hijri calendar).</string>
+    >Fix values if they look wrong.</string>
     <string name="route_settings_section_development">Development</string>
     <string
         name="route_settings_section_development_details"
-    >The app is open-source and free to use under the MIT license, inviting everyone to contribute or share feedback to help improve it. You can explore the source code or contribute via its GitHub repository.</string>
+    >Open source app. View code or share feedback.</string>
     <string name="route_settings_open_github">Source code on Github</string>
     <string name="route_settings_open_website">https://prayertime.lk</string>
     <string name="route_settings_read_privacy">Read privacy policy</string>
@@ -65,6 +71,12 @@
     <string name="notification_offset_template">%d mins</string>
     <string name="notification_offset_disabled">Disabled</string>
     <string name="route_settings_notification_sound">Notification sound</string>
+    <string name="route_settings_notifications_enabled_desc">Prayer reminders are on</string>
+    <string name="route_settings_notifications_disabled_desc">Turn on to get prayer reminders</string>
+    <string name="route_settings_notify_timing">Notification timing</string>
+    <string name="route_settings_notify_before">%d min before each prayer</string>
+    <string name="route_settings_notify_after">%d min after each prayer</string>
+    <string name="route_settings_notify_at_time">At prayer time</string>
     <string name="notification_sound_default">Default</string>
     <string name="notification_sound_silent">Silent</string>
     <string name="hijri_calendar_offset_template">%s days</string>
@@ -85,11 +97,19 @@
     <string name="notification_permission_later">Maybe Later</string>
     <string name="next_prayer_widget_name">Next Prayer</string>
     <string name="next_prayer_widget_title">Next prayer time</string>
+    <string name="next_prayer_widget_description">Shows the next prayer time at a glance.</string>
     <string name="all_prayers_widget_name">All Prayer Times</string>
+    <string name="all_prayers_widget_description">Shows all five daily prayer times for today.</string>
     <string name="prayers_time_until_hm">in %1$dh %2$dmins</string>
     <string name="prayers_time_until_m">in %dmins</string>
     <string name="notification_body">It\'s time for %1$s Prayer at %2$s</string>
     <string name="notification_expanded_title">Iqamah countdown</string>
     <string name="prayer_grid_widget_name">Prayer Grid</string>
+    <string name="prayer_grid_widget_description">Compact grid showing all prayers with the next one highlighted and a live countdown.</string>
     <string name="clock_widget_name">Clock</string>
+    <string name="clock_widget_description">Live clock with the next prayer time.</string>
+    <string name="route_settings_battery_title">Battery Optimisation</string>
+    <string name="route_settings_battery_exempt">App is exempt from battery restrictions. Notifications will work reliably.</string>
+    <string name="route_settings_battery_not_exempt">Battery restrictions may delay or silence prayer notifications. Disable to ensure timely reminders on every prayer.</string>
+    <string name="route_settings_battery_disable">Disable Battery Optimisation</string>
 </resources>

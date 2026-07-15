@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Static preview layout for the Next Prayer widget.
+  Used as android:previewLayout on API 31+ (xml-v31/next_prayer_widget.xml).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="#FFFBFE"
+    android:padding="8dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Dhuhr"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:textColor="#1C1B1F" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="12:17 PM"
+        android:textSize="30sp"
+        android:textStyle="bold"
+        android:textColor="#6750A4" />
+
+</LinearLayout>

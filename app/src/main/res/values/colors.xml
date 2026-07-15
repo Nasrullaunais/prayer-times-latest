@@ -2,6 +2,8 @@
 <resources>
     <color name="widget_clock_text">#000000</color>
     <color name="widget_clock_bg_tint">#E0E0E0</color>
+    <color name="widget_clock_hour_bg_tint">#2C2C36</color>
+    <color name="widget_clock_minute_bg_tint">#3E3E48</color>
     <color name="widget_countdown_text">#444444</color>
     <color name="prayer_warning_yellow">#FFFFA000</color>
     <color name="prayer_active_green">#FF2E7D32</color>

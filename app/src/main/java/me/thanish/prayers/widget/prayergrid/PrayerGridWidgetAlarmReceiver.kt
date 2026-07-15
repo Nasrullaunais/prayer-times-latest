@@ -7,10 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.glance.appwidget.GlanceAppWidgetManager
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -18,6 +14,7 @@ import java.util.concurrent.TimeUnit
 import me.thanish.prayers.domain.PrayerTimeTable
 import me.thanish.prayers.domain.PrayerTimeMethod
 import me.thanish.prayers.domain.PrayerTimeCity
+import me.thanish.prayers.worker.goAsync
 
 /**
  * PrayerGridWidgetAlarmReceiver
@@ -43,6 +40,18 @@ class PrayerGridWidgetAlarmReceiver : BroadcastReceiver() {
         private const val REQUEST_CODE_BASE = 7000
         private const val PERIODIC_WORK_NAME = "PrayerGridWidgetPeriodicRefresh"
         private const val COUNTDOWN_DURATION_MILLIS = 10 * 60 * 1000L
+
+        // Backup alarm offsets after countdown end — ensures the green pill reverts even
+        // if the primary end alarm is delayed by Doze mode / aggressive battery optimisation
+        // (common on Xiaomi/MIUI).  Without these, the Chronometer can tick into negative
+        // territory for as long as the primary alarm is delayed.
+        private const val BACKUP_1_OFFSET_MILLIS =  5_000L   // end + 5 s
+        private const val BACKUP_2_OFFSET_MILLIS = 60_000L  // end + 60 s
+
+        // Request-code ranges:
+        //   [BASE, BASE+20)   — primary start/end alarms  (index*2 offsets)
+        //   [BASE+100, BASE+120) — backup-1 alarms (end + 5 s)
+        //   [BASE+200, BASE+220) — backup-2 alarms (end + 60 s)
 
         // ------------------------------------------------------------------
         // Alarm scheduling
@@ -75,10 +84,17 @@ class PrayerGridWidgetAlarmReceiver : BroadcastReceiver() {
                     val end   = start + COUNTDOWN_DURATION_MILLIS
 
                     if (scheduleExact(alarmManager, context, start, REQUEST_CODE_BASE + index * 2)) scheduled++
+                    // Primary end alarm
                     if (scheduleExact(alarmManager, context, end,   REQUEST_CODE_BASE + index * 2 + 1)) scheduled++
+                    // Backup alarms: fire after the primary end time in case Doze/battery
+                    // optimisation delays or drops the primary alarm.  Each one triggers a
+                    // widget re-render which re-evaluates findActiveCountdown with fresh time
+                    // and reverts the green pill to normal state.
+                    if (scheduleExact(alarmManager, context, end + BACKUP_1_OFFSET_MILLIS, REQUEST_CODE_BASE + 100 + index)) scheduled++
+                    if (scheduleExact(alarmManager, context, end + BACKUP_2_OFFSET_MILLIS, REQUEST_CODE_BASE + 200 + index)) scheduled++
                 }
 
-                Log.d(TAG, "Scheduled $scheduled boundary alarms for ${prayers.size} prayers")
+                Log.d(TAG, "Scheduled $scheduled boundary alarms for ${prayers.size} prayers (primary + backups)")
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to schedule prayer-time alarms", e)
             }
@@ -121,16 +137,25 @@ class PrayerGridWidgetAlarmReceiver : BroadcastReceiver() {
         fun cancelPrayerTimeAlarms(context: Context) {
             try {
                 val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
-                // We use index*2 with max 6 prayers → max request code range of 12
-                for (rc in REQUEST_CODE_BASE until (REQUEST_CODE_BASE + 20)) {
-                    val pi = PendingIntent.getBroadcast(
-                        context, rc,
-                        Intent(context, PrayerGridWidgetAlarmReceiver::class.java).apply { action = ACTION_UPDATE_WIDGET },
-                        PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
-                    )
-                    if (pi != null) {
-                        alarmManager.cancel(pi)
-                        pi.cancel()
+                // Primary range: index*2 offsets for up to 10 prayers → BASE .. BASE+20
+                // Backup-1 range: BASE+100 .. BASE+120
+                // Backup-2 range: BASE+200 .. BASE+220
+                val ranges = listOf(
+                    REQUEST_CODE_BASE until REQUEST_CODE_BASE + 20,
+                    REQUEST_CODE_BASE + 100 until REQUEST_CODE_BASE + 120,
+                    REQUEST_CODE_BASE + 200 until REQUEST_CODE_BASE + 220
+                )
+                for (range in ranges) {
+                    for (rc in range) {
+                        val pi = PendingIntent.getBroadcast(
+                            context, rc,
+                            Intent(context, PrayerGridWidgetAlarmReceiver::class.java).apply { action = ACTION_UPDATE_WIDGET },
+                            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+                        )
+                        if (pi != null) {
+                            alarmManager.cancel(pi)
+                            pi.cancel()
+                        }
                     }
                 }
             } catch (e: Exception) {
@@ -202,32 +227,20 @@ class PrayerGridWidgetAlarmReceiver : BroadcastReceiver() {
             }
 
             "android.intent.action.TIME_SET",
-            Intent.ACTION_TIMEZONE_CHANGED -> {
-                Log.d(TAG, "Time/timezone changed → rescheduling")
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_DATE_CHANGED -> {
+                Log.d(TAG, "${intent.action} → rescheduling alarms and updating widget")
                 schedulePrayerTimeAlarms(context)
-                updateAllWidgets(context)
-            }
-
-            Intent.ACTION_BOOT_COMPLETED -> {
-                Log.d(TAG, "Boot completed → rescheduling")
-                scheduleAll(context)
-            }
-
-            Intent.ACTION_USER_PRESENT,
-            Intent.ACTION_SCREEN_ON -> {
-                // Catch up in case the alarm was throttled by battery optimization
-                Log.d(TAG, "${intent.action} → refreshing widget")
                 updateAllWidgets(context)
             }
         }
     }
 
     private fun updateAllWidgets(context: Context) {
-        // goAsync() keeps the BroadcastReceiver process alive until finish() is called,
-        // which prevents the OS from killing the process before the Glance update completes.
-        val pendingResult = goAsync()
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        scope.launch {
+        // Use the shared goAsync helper to keep the process alive until the
+        // Glance update completes. Re-schedules alarms for upcoming prayers
+        // after the update so day rollovers are handled automatically.
+        goAsync {
             try {
                 val manager = GlanceAppWidgetManager(context)
                 val glanceIds = manager.getGlanceIds(PrayerGridWidget::class.java)
@@ -238,13 +251,9 @@ class PrayerGridWidgetAlarmReceiver : BroadcastReceiver() {
                         Log.e(TAG, "Failed to update widget $id", t)
                     }
                 }
-                // After every update, re-check that alarms are still scheduled
-                // for upcoming prayers. Handles day rollover and cleared alarms.
                 schedulePrayerTimeAlarms(context)
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to update widgets", e)
-            } finally {
-                pendingResult.finish()
             }
         }
     }

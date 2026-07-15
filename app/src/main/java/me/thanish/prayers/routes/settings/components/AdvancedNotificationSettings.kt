@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -20,6 +23,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import me.thanish.prayers.domain.PrayerNotificationOffsets
 import me.thanish.prayers.domain.PrayerTimeType
 
@@ -83,6 +88,7 @@ fun PrayerOffsetSlider(
 }
 
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 fun AdvancedNotificationSettings(
     enabled: Boolean,
     offsets: PrayerNotificationOffsets,
@@ -90,6 +96,15 @@ fun AdvancedNotificationSettings(
     globalOffset: Int
 ) {
     var isExpanded by remember { mutableStateOf(false) }
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+
+    LaunchedEffect(isExpanded) {
+        if (isExpanded) {
+            // Wait briefly for expand animation so the scroll feels natural.
+            delay(120)
+            bringIntoViewRequester.bringIntoView()
+        }
+    }
 
     AnimatedVisibility(visible = enabled) {
         Column(
@@ -98,7 +113,9 @@ fun AdvancedNotificationSettings(
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewRequester(bringIntoViewRequester)
             ) {
                 Column {
                     // Header - clickable to expand/collapse
@@ -111,18 +128,18 @@ fun AdvancedNotificationSettings(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Advanced Settings",
+                                text = "Advanced",
                                 fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.primary,
                             )
                             Text(
-                                text = "Fine-tune notification timing for each prayer",
+                                text = "Set different timing for each prayer",
                                 fontSize = 12.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(top = 2.dp)
                             )
                             Text(
-                                text = "• Negative (−): Notify before prayer time\n• Positive (+): Notify after prayer time",
+                                text = "- = before prayer, + = after prayer",
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                                 modifier = Modifier.padding(top = 4.dp),
@@ -193,8 +210,8 @@ private fun formatOffset(offset: Int): String {
 
 private fun formatNotificationInfo(prayerName: String, offset: Int): String {
     return when {
-        offset < 0 -> "Notification will come ${-offset} min before $prayerName time"
-        offset > 0 -> "Notification will come $offset min after $prayerName time"
-        else -> "Notification will come at $prayerName time"
+        offset < 0 -> "${-offset} min before $prayerName"
+        offset > 0 -> "$offset min after $prayerName"
+        else -> "At $prayerName time"
     }
 }

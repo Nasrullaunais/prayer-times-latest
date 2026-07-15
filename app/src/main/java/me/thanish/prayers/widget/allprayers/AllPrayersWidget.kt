@@ -1,8 +1,7 @@
 package me.thanish.prayers.widget.allprayers
 
 import android.content.Context
-import android.os.Build
-import androidx.compose.ui.unit.DpSize
+import android.util.Log
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -21,9 +20,11 @@ import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Box
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.padding
 import androidx.glance.state.GlanceStateDefinition
+import androidx.glance.text.Text
 import me.thanish.prayers.R
+import me.thanish.prayers.domain.PrayerTimeCity
+import me.thanish.prayers.domain.PrayerTimeMethod
 import me.thanish.prayers.domain.PrayerTimeTable
 
 class AllPrayersWidget : GlanceAppWidget() {
@@ -34,43 +35,57 @@ class AllPrayersWidget : GlanceAppWidget() {
 
     /**
      * Use Exact sizing for true continuous size responsiveness.
-     * This ensures the widget adapts to the EXACT size continuously,
-     * not just predefined breakpoints.
      */
     override val sizeMode: SizeMode = SizeMode.Exact
 
     /**
      * provideGlance is called when the widget is created.
+     *
+     * We compute a synchronous initial prayer table inside the composable body
+     * so the widget does not stay stuck on the loading layout while waiting for
+     * the DataStore flow to emit. Both branches are wrapped in runCatching so
+     * any I/O failure falls back to a placeholder rather than crashing the
+     * widget composition.
      */
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        provideContent {
-            val prayerTable = currentState<PrayerTimeTable>()
-            val onClickAction = actionRunCallback<RefreshAllPrayersAction>()
-            val size = LocalSize.current
+        val onClickAction = actionRunCallback<RefreshAllPrayersAction>()
 
-            // Calculate padding compensation for different Android versions and launchers
-            // Older Android versions and some launchers add extra padding
-            val needsPaddingCompensation = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
-            val compensationPadding = if (needsPaddingCompensation) {
-                // Negative padding to counteract launcher padding on older devices
-                0.dp
-            } else {
-                0.dp
+        provideContent {
+            val state = currentState<PrayerTimeTable>()
+            val table = state ?: run {
+                Log.w(TAG, "State was null on provideGlance, computing initial value")
+                val method = runCatching { PrayerTimeMethod.get(context) }
+                    .getOrDefault(PrayerTimeMethod.acju)
+                val city = runCatching { PrayerTimeCity.get(context) }
+                    .getOrDefault(PrayerTimeCity.colombo)
+                runCatching {
+                    PrayerTimeTable.forToday(context, method, city)
+                }.getOrNull()
             }
+            val size = LocalSize.current
 
             GlanceTheme(GlanceTheme.colors) {
                 Box(
                     modifier = GlanceModifier
                         .fillMaxSize()
-                        .padding(compensationPadding)
                         .cornerRadius(16.dp)
                         .background(ImageProvider(R.drawable.widget_background))
                         .clickable(onClick = onClickAction)
                 ) {
-                    AllPrayersWidgetContent(prayerTable, size)
+                    if (table != null) {
+                        AllPrayersWidgetContent(table, size)
+                    } else {
+                        Box(modifier = GlanceModifier.fillMaxSize()) {
+                            Text("—")
+                        }
+                    }
                 }
             }
         }
+    }
+
+    companion object {
+        private const val TAG = "AllPrayersWidget"
     }
 }
 

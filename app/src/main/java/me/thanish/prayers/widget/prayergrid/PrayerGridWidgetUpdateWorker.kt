@@ -33,15 +33,17 @@ class PrayerGridWidgetUpdateWorker(
     }
 
     companion object {
-        private const val WORK_NAME = "PrayerGridWidgetUpdateWorker"
+        // v2 = migrated to alarm-driven primary updates; this periodic worker
+        // is a safety net only. Versioned so UPDATE policy can replace v1 cleanly.
+        private const val WORK_VERSION = 2
+        private const val WORK_NAME = "PrayerGridWidgetUpdateWorker.v$WORK_VERSION"
 
         /**
          * Schedule periodic widget updates every 30 minutes as a safety net.
          *
          * Primary updates are driven by exact one-time alarms scheduled around prayer times.
          * This periodic worker (30 min) ensures the widget still refreshes if alarms are missed
-         * (for example after a reboot or alarm cancellation on some devices). We use KEEP so
-         * repeated attempts to schedule from different parts of the app won't replace an existing worker.
+         * (for example after a reboot or alarm cancellation on some devices).
          */
         fun schedulePeriodicUpdates(context: Context) {
             val updateRequest = PeriodicWorkRequestBuilder<PrayerGridWidgetUpdateWorker>(
@@ -53,7 +55,7 @@ class PrayerGridWidgetUpdateWorker(
 
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 WORK_NAME,
-                ExistingPeriodicWorkPolicy.KEEP,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 updateRequest
             )
         }
@@ -63,6 +65,14 @@ class PrayerGridWidgetUpdateWorker(
          */
         fun cancelPeriodicUpdates(context: Context) {
             WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+        }
+
+        /**
+         * One-shot migration helper to cancel the v1 (unversioned) work on upgrade.
+         * Idempotent — safe to call multiple times.
+         */
+        fun cancelLegacyWork(context: Context) {
+            WorkManager.getInstance(context).cancelUniqueWork("PrayerGridWidgetUpdateWorker")
         }
     }
 }

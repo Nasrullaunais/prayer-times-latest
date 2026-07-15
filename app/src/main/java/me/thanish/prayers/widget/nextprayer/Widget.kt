@@ -1,8 +1,7 @@
 package me.thanish.prayers.widget.nextprayer
 
 import android.content.Context
-import android.os.Build
-import androidx.compose.ui.unit.DpSize
+import android.util.Log
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -20,10 +19,12 @@ import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Box
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.padding
 import androidx.glance.state.GlanceStateDefinition
+import androidx.glance.text.Text
 import me.thanish.prayers.R
 import me.thanish.prayers.domain.PrayerTime
+import me.thanish.prayers.domain.PrayerTimeCity
+import me.thanish.prayers.domain.PrayerTimeMethod
 
 class Widget : GlanceAppWidget() {
     /**
@@ -39,33 +40,48 @@ class Widget : GlanceAppWidget() {
 
     /**
      * provideGlance is called when the widget is created and maybe after a long time interval.
+     *
+     * If the state has not been populated yet (first render after add), we compute
+     * the next prayer time synchronously here so the widget does not stay stuck on
+     * the loading layout while waiting for the DataStore flow to emit.
      */
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
             val prayerTime = currentState<PrayerTime>()
+                ?: run {
+                    Log.w(TAG, "State was null on provideGlance, computing initial value")
+                    val method = runCatching { PrayerTimeMethod.get(context) }
+                        .getOrDefault(PrayerTimeMethod.acju)
+                    val city = runCatching { PrayerTimeCity.get(context) }
+                        .getOrDefault(PrayerTimeCity.colombo)
+                    runCatching { PrayerTime.getNextPrayer(context, method, city) }
+                        .getOrNull()
+                }
             val onClickAction = actionRunCallback<RefreshAction>()
-
-            // Calculate padding compensation for different Android versions and launchers
-            val needsPaddingCompensation = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
-            val compensationPadding = if (needsPaddingCompensation) {
-                0.dp
-            } else {
-                0.dp
-            }
 
             GlanceTheme(GlanceTheme.colors) {
                 Box(
                     modifier = GlanceModifier
                         .fillMaxSize()
-                        .padding(compensationPadding)
                         .cornerRadius(16.dp)
                         .background(ImageProvider(R.drawable.widget_background))
                         .clickable(onClick = onClickAction)
                 ) {
-                    WidgetContent(prayerTime)
+                    if (prayerTime != null) {
+                        WidgetContent(prayerTime)
+                    } else {
+                        // Last-resort fallback so the widget always renders something
+                        Box(modifier = GlanceModifier.fillMaxSize()) {
+                            Text("—")
+                        }
+                    }
                 }
             }
         }
+    }
+
+    companion object {
+        private const val TAG = "NextPrayerWidget"
     }
 }
 

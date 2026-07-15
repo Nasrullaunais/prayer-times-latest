@@ -4,7 +4,14 @@ import android.Manifest.permission.POST_NOTIFICATIONS
 import android.Manifest.permission.SCHEDULE_EXACT_ALARM
 import android.Manifest.permission.USE_EXACT_ALARM
 import android.os.Build
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,20 +20,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -44,8 +60,10 @@ import me.thanish.prayers.domain.PrayerTimeType
 import me.thanish.prayers.routes.RouteSpec
 import me.thanish.prayers.routes.RouteType
 import me.thanish.prayers.routes.settings.components.AdvancedNotificationSettings
+import me.thanish.prayers.routes.settings.components.BatteryOptimizationSettings
 import me.thanish.prayers.routes.settings.components.FeedbackIconButtons
 import me.thanish.prayers.routes.settings.components.GlobalPrayerOffsetSlider
+import me.thanish.prayers.routes.settings.components.HijriDateModeSettings
 import me.thanish.prayers.routes.settings.components.HijriCalendarOffsetSlider
 import me.thanish.prayers.routes.settings.components.SelectCityDropdown
 import me.thanish.prayers.routes.settings.components.SelectMethodDropdown
@@ -235,6 +253,13 @@ fun SettingsRouteView(
     onTestNotification: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var showAdvancedHijriSettings by remember(hijriOffset.offset) {
+        mutableStateOf(
+            hijriOffset.offset != HijriCalendarOffset.DISABLED_OFFSET &&
+                hijriOffset.offset != HijriCalendarOffset.DEFAULT_OFFSET
+        )
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -254,21 +279,89 @@ fun SettingsRouteView(
             descriptionText = stringResource(R.string.route_settings_section_notifications_details),
         ) {
             SelectOffsetToggle(offset, onOffsetChange)
-            SelectNotificationSoundButton(notificationSound, onNotificationSoundChange)
-            GlobalPrayerOffsetSlider(globalOffset, onGlobalOffsetChange)
-            AdvancedNotificationSettings(
-                enabled = offset.isEnabled(),
-                offsets = prayerOffsets,
-                onOffsetChange = onPrayerOffsetChange,
-                globalOffset = globalOffset.offset
-            )
+
+            AnimatedVisibility(
+                visible = offset.isEnabled(),
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Column {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 12.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                    )
+                    SelectNotificationSoundButton(notificationSound, onNotificationSoundChange)
+                    GlobalPrayerOffsetSlider(globalOffset, onGlobalOffsetChange)
+                    AdvancedNotificationSettings(
+                        enabled = offset.isEnabled(),
+                        offsets = prayerOffsets,
+                        onOffsetChange = onPrayerOffsetChange,
+                        globalOffset = globalOffset.offset
+                    )
+                    BatteryOptimizationSettings(enabled = true)
+                }
+            }
         }
 
         SettingsSectionWithTitle(
             titleText = stringResource(R.string.route_settings_section_corrections),
             descriptionText = stringResource(R.string.route_settings_section_corrections_details),
         ) {
-            HijriCalendarOffsetSlider(hijriOffset, onHijriOffsetChange)
+            HijriDateModeSettings(hijriOffset, onHijriOffsetChange)
+
+            Surface(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 14.dp)
+            ) {
+                Column {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { showAdvancedHijriSettings = !showAdvancedHijriSettings }
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.route_settings_hijri_advanced_show),
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = stringResource(R.string.route_settings_hijri_calendar_offset_days),
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 2.dp)
+                            )
+                            Text(
+                                text = "Use this only if local moon sighting is different.",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                modifier = Modifier.padding(top = 4.dp),
+                                lineHeight = 14.sp
+                            )
+                        }
+                        Icon(
+                            imageVector = if (showAdvancedHijriSettings) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                            contentDescription = if (showAdvancedHijriSettings) "Collapse" else "Expand",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = showAdvancedHijriSettings,
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
+                        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+                            HijriCalendarOffsetSlider(hijriOffset, onHijriOffsetChange)
+                        }
+                    }
+                }
+            }
         }
 
         SettingsSectionWithTitle(

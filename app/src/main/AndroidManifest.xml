@@ -4,10 +4,13 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
         android:allowBackup="true"
@@ -43,7 +46,16 @@
         </receiver>
 
         <receiver
+            android:name=".worker.SchedulerWorker"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="me.thanish.prayers.RESCHEDULE" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".widget.nextprayer.WidgetReceiver"
+            android:label="@string/next_prayer_widget_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -55,6 +67,7 @@
 
         <receiver
             android:name=".widget.allprayers.AllPrayersWidgetReceiver"
+            android:label="@string/all_prayers_widget_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -66,6 +79,7 @@
 
         <receiver
             android:name=".widget.prayergrid.PrayerGridWidgetReceiver"
+            android:label="@string/prayer_grid_widget_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -82,14 +96,26 @@
                 <action android:name="me.thanish.prayers.UPDATE_PRAYER_GRID_WIDGET" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.USER_PRESENT" />
-                <action android:name="android.intent.action.SCREEN_ON" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
             </intent-filter>
         </receiver>
 
         <receiver
+            android:name=".widget.WidgetAlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="me.thanish.prayers.REFRESH_WIDGETS" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".worker.BootForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <receiver
             android:name=".widget.clock.ClockWidgetReceiver"
+            android:label="@string/clock_widget_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

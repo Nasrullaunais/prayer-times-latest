@@ -135,6 +135,7 @@ class NotificationWorker : BroadcastReceiver() {
         private const val ACTION = "me.thanish.prayers.NOTIFY"
         private const val CH_ID_PREFIX = "prayer_time"
         private const val INPUT_PRAYER_TIME_ID = "prayerTimeId"
+        private const val PRAYERS_TO_SCHEDULE = 42 // 7 days × 6 prayers — matches SchedulerWorker
 
         /**
          * The channel ID in active use. Tracks the last initialized channel so that we can
@@ -156,6 +157,7 @@ class NotificationWorker : BroadcastReceiver() {
          * alternate between two IDs (prayer_time_a / prayer_time_b) so orphaned channels are
          * cleaned up on the next sound change.
          */
+        @Synchronized
         fun initialize(context: Context, sound: NotificationSound? = null) {
             val manager = context.getSystemService(NotificationManager::class.java)
             val channelName = context.getString(R.string.notification_channel_title)
@@ -173,15 +175,10 @@ class NotificationWorker : BroadcastReceiver() {
             }
             val newChannelId = "${CH_ID_PREFIX}_${soundTag}"
 
-            // Delete any previously registered channels that are no longer needed.
-            // We keep the currently-active channel alive until the new one is fully created.
-            val existingIds = manager.notificationChannels.map { it.id }
-            val toDelete = existingIds.filter { it.startsWith(CH_ID_PREFIX) && it != newChannelId }
-            toDelete.forEach { id ->
-                try { manager.deleteNotificationChannel(id) } catch (_: Exception) {}
-            }
-
             // Create the new channel only if it does not already exist.
+            // We never delete old channels on boot/init — that resets user-customised
+            // sound/importance. Old channels (from a previous sound setting) remain
+            // orphaned but the user can remove them from system settings.
             if (manager.getNotificationChannel(newChannelId) == null) {
                 val channel = NotificationChannel(newChannelId, channelName, channelPrio).apply {
                     description = context.getString(R.string.notification_channel_description)
@@ -213,69 +210,54 @@ class NotificationWorker : BroadcastReceiver() {
                 Log.w(TAG, "Cannot schedule exact alarms")
                 return
             }
-            AlarmManagerCompat.setAlarmClock(
-                alarmManager,
-                getNotificationTime(context, prayerTime),
-                alarmIntent,
-                alarmIntent
+            val triggerTime = getNotificationTime(context, prayerTime)
+            // setAlarmClock is the most privileged AlarmManager API: exempt from Doze,
+            // App Standby, and the per-app setExactAndAllowWhileIdle quota. This is
+            // the correct API for a user-facing prayer-time alarm on every device
+            // running Android 12+ — no OEM-specific workarounds required.
+            val showIntent = android.content.Intent(context, me.thanish.prayers.MainActivity::class.java)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            val showPendingIntent = android.app.PendingIntent.getActivity(
+                context,
+                prayerTime.getIntId() xor 0x5A5A0000.toInt(),
+                showIntent,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
             )
+            val info = AlarmManager.AlarmClockInfo(triggerTime, showPendingIntent)
+            alarmManager.setAlarmClock(info, alarmIntent)
         }
 
         /**
-         * Cancel all scheduled prayer notifications and clear active notifications.
-         * This should be called before rescheduling to prevent duplicate notifications.
-         *
-         * Optimized to only cancel for current method/city instead of all combinations.
-         * This reduces operation count from 2800+ to ~200 (85% faster).
+         * Cancel scheduled prayer notifications for the current method/city and
+         * clear all active notifications. Only the current method/city is
+         * cancelled because SchedulerWorker.schedule always uses the current
+         * settings — stale alarms for other methods/cities will be overwritten
+         * on next reschedule and are not worth the 12,800 cancel operations
+         * the old loop was doing on every cold start.
          */
         fun cancelAll(context: Context) {
-            Log.i(TAG, "Cancelling all scheduled prayer notifications")
+            Log.i(TAG, "Cancelling scheduled prayer notifications")
             val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
             val notificationManager = context.getSystemService(NotificationManager::class.java)
 
-            // Get current method and city
             val currentMethod = PrayerTimeMethod.get(context)
             val currentCity = PrayerTimeCity.get(context)
 
-            // Cancel alarms for current method/city (covers 99.9% of cases)
             try {
-                // Cancel future prayer times (200 to match 180 scheduled + buffer)
-                val futurePrayerTimes = PrayerTime.getNext(context, currentMethod, currentCity, 200)
+                val futurePrayerTimes = PrayerTime.getNext(
+                    context,
+                    currentMethod,
+                    currentCity,
+                    PRAYERS_TO_SCHEDULE
+                )
                 futurePrayerTimes.forEach { prayerTime ->
-                    val intent = buildIntent(context, prayerTime)
-                    alarmManager.cancel(intent)
+                    alarmManager.cancel(buildIntent(context, prayerTime))
                 }
                 Log.i(TAG, "Cancelled ${futurePrayerTimes.size} alarms for $currentMethod, $currentCity")
             } catch (e: Exception) {
                 Log.e(TAG, "Error cancelling alarms for current settings", e)
             }
 
-            // Also cancel for all other method/city combinations, but only next 30 prayers
-            // This handles edge case where user rapidly switches settings
-            val allMethods = PrayerTimeMethod.entries
-            val allCities = PrayerTimeCity.entries
-
-            for (method in allMethods) {
-                for (city in allCities) {
-                    // Skip current combination (already done above)
-                    if (method == currentMethod && city == currentCity) {
-                        continue
-                    }
-
-                    try {
-                        // Only cancel next 30 prayers for other combinations (sufficient for cleanup)
-                        val futurePrayerTimes = PrayerTime.getNext(context, method, city, 30)
-                        futurePrayerTimes.forEach { prayerTime ->
-                            val intent = buildIntent(context, prayerTime)
-                            alarmManager.cancel(intent)
-                        }
-                    } catch (_: Exception) {
-                        // Some combinations might not be valid, just skip them
-                    }
-                }
-            }
-
-            // Clear all active notifications
             notificationManager.cancelAll()
             Log.i(TAG, "All scheduled alarms and active notifications cancelled")
         }

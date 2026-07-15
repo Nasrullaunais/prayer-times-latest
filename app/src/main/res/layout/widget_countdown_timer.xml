@@ -20,6 +20,7 @@
     android:countDown="true"
     android:fontFamily="sans-serif-medium"
     android:gravity="end|center_vertical"
+    android:paddingEnd="6dp"
     android:includeFontPadding="false"
     android:textColor="@android:color/white"
     android:textSize="13sp"

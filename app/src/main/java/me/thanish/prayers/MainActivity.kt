@@ -13,6 +13,8 @@ import kotlinx.coroutines.launch
 import me.thanish.prayers.domain.LocationBasedCity
 import me.thanish.prayers.domain.PrayerTimeCity
 import me.thanish.prayers.domain.PrayerTimeMethod
+import me.thanish.prayers.domain.FirstLaunch
+import me.thanish.prayers.domain.HijriCalendarOffset
 import me.thanish.prayers.theme.PrayersTheme
 import me.thanish.prayers.worker.NotificationWorker
 import me.thanish.prayers.worker.SchedulerWorker
@@ -30,8 +32,23 @@ class MainActivity : ComponentActivity() {
 
         // Initialize workers asynchronously
         CoroutineScope(Dispatchers.IO).launch {
+            if (FirstLaunch.isFirstLaunch(applicationContext)) {
+                HijriCalendarOffset.set(
+                    applicationContext,
+                    HijriCalendarOffset(HijriCalendarOffset.DEFAULT_OFFSET)
+                )
+                FirstLaunch.markAsLaunched(applicationContext)
+                // Create the notification channel exactly once on first launch.
+                // Never recreate it on subsequent cold starts — that resets
+                // user-customised sound/importance settings.
+                NotificationWorker.initialize(applicationContext)
+            }
+
+            // Cancel legacy unversioned WorkManager workers from older app versions.
+            me.thanish.prayers.widget.prayergrid.PrayerGridWidgetUpdateWorker
+                .cancelLegacyWork(applicationContext)
+
             SchedulerWorker.initialize(applicationContext)
-            NotificationWorker.initialize(applicationContext)
         }
 
         // Detect location and set city if using ACJU method

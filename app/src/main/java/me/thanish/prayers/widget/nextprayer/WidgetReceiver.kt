@@ -3,38 +3,26 @@ package me.thanish.prayers.widget.nextprayer
 import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import me.thanish.prayers.widget.WidgetAlarmScheduler
 
 class WidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = Widget()
 
     /**
      * Called when the first widget instance is added.
-     * Start periodic updates to keep widget data fresh.
+     * Schedule alarm-driven updates at prayer boundaries (replaces
+     * unreliable WorkManager periodic worker).
      */
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
-        WidgetUpdateWorker.schedulePeriodicUpdates(context)
+        WidgetAlarmScheduler.schedule(context, WidgetAlarmScheduler.RC_NEXT_PRAYER_BASE)
     }
 
     /**
      * Called when the last widget instance is removed.
-     * Stop periodic updates to save battery.
      */
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        WidgetUpdateWorker.cancelPeriodicUpdates(context)
-    }
-
-    /**
-     * Called when widget instances are updated.
-     * Ensure periodic updates are scheduled.
-     */
-    override fun onUpdate(
-        context: Context,
-        appWidgetManager: android.appwidget.AppWidgetManager,
-        appWidgetIds: IntArray
-    ) {
-        super.onUpdate(context, appWidgetManager, appWidgetIds)
-        WidgetUpdateWorker.schedulePeriodicUpdates(context)
+        WidgetAlarmScheduler.cancel(context, WidgetAlarmScheduler.RC_NEXT_PRAYER_BASE)
     }
 }

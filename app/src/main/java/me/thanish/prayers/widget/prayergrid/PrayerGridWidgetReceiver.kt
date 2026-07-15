@@ -5,10 +5,7 @@ import android.appwidget.AppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.GlanceAppWidgetManager
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import me.thanish.prayers.worker.goAsync
 
 /**
  * PrayerGridWidgetReceiver
@@ -58,10 +55,8 @@ class PrayerGridWidgetReceiver : GlanceAppWidgetReceiver() {
     ) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
 
-        // Trigger immediate Glance updates for all widget instances of this widget.
-        // Use GlanceAppWidgetManager to obtain glanceIds and update them safely off the main thread.
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        scope.launch {
+        // Use goAsync so the process is not killed by OEMs before the Glance update completes.
+        goAsync {
             try {
                 val manager = GlanceAppWidgetManager(context)
                 val glanceIds = manager.getGlanceIds(PrayerGridWidget::class.java)

@@ -75,7 +75,13 @@
     <string name="notification_permission_later">පසුව</string>
     <string name="next_prayer_widget_name">මීළඟ යාඥා</string>
     <string name="next_prayer_widget_title">මීළඟ යාඥා වේලාව</string>
+    <string name="next_prayer_widget_description">මීළඟ යාඥා වේලාව එක දෙසකින් පෙන්වයි.</string>
     <string name="all_prayers_widget_name">සියලු යාඥා වේලා</string>
+    <string name="all_prayers_widget_description">අද දිනය සඳහා සියලු පස් යාඥා වේලාවන් පෙන්වයි.</string>
+    <string name="prayer_grid_widget_name">යාඥා ජාලකය</string>
+    <string name="prayer_grid_widget_description">මීළඟ යාඥාව ඉස්මතු කර සජීවී කවුන්ට්ඩවුන් සමඟ සියලු යාඥා වේලාවන් පෙන්වන සම්පිණිත ජාලකය.</string>
+    <string name="clock_widget_name">ඔරලෝසුව</string>
+    <string name="clock_widget_description">මීළඟ යාඥා වේලාව සමඟ සජීවී ඔරලෝසුව.</string>
     <string name="prayers_time_until_hm">පැය %dයි විනාඩි %dයි</string>
     <string name="prayers_time_until_m">විනාඩි %dයි</string>
     <string name="route_settings_open_website">https://prayertime.lk</string>
@@ -84,6 +90,16 @@
     <string
         name="route_settings_notifications_before_adhan"
     >ඉකාමා වේලාවට පෙර විනාඩි</string>
+    <string name="route_settings_notifications_enabled_desc">සෑම යාඥා වේලාවක් සඳහා සිහිකැඳවීම් ලැබේ</string>
+    <string name="route_settings_notifications_disabled_desc">සෑම යාඥාවකටම පෙර සිහිකැඳවීම් ලබා ගැනීමට සක්‍රීය කරන්න</string>
+    <string name="route_settings_notify_timing">දැනුම්දීම් කාලය</string>
+    <string name="route_settings_notify_before">සෑම යාඥාවකටම මිනි %dකට පෙර දැනුම් දෙනු ලැබේ</string>
+    <string name="route_settings_notify_after">සෑම යාඥාවකටම මිනි %dකට පසු දැනුම් දෙනු ලැබේ</string>
+    <string name="route_settings_notify_at_time">සෑම යාඥා වේලාවකටම හරියටම දැනුම් දෙනු ලැබේ</string>
     <string name="notification_body">%1$s යාඥාව සඳහා %2$s දී වේලාව</string>
     <string name="notification_expanded_title">ඉකාමා පසුපසු ගණනය</string>
+    <string name="route_settings_battery_title">බැටරි ප්‍රශස්තිකරණය</string>
+    <string name="route_settings_battery_exempt">යෙදුම බැටරි සීමාවන්ගෙන් නිදහස් කර ඇත. දැනුම්දීම් විශ්වාසදායක ලෙස ක්‍රියා කරයි.</string>
+    <string name="route_settings_battery_not_exempt">බැටරි සීමාවන් යාඥා දැනුම්දීම් ප්‍රමාද කිරීමට හෝ නිහඬ කිරීමට ඉඩ ඇත. සෑම යාඥාවකටම කාලෝචිත මතක්කිරීම් සහතික කිරීමට අක්‍රිය කරන්න.</string>
+    <string name="route_settings_battery_disable">බැටරි ප්‍රශස්තිකරණය අක්‍රිය කරන්න</string>
 </resources>
