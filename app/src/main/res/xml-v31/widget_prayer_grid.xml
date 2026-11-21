@@ -1,22 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  API 31+ override for the Prayer Grid widget provider.
-  Adds targetCellWidth/Height grid hints and a previewLayout that the
-  widget picker renders as a live-looking preview instead of a generic size box.
--->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="250dp"
-    android:minHeight="110dp"
-    android:targetCellWidth="4"
-    android:targetCellHeight="2"
-    android:minResizeWidth="250dp"
-    android:minResizeHeight="110dp"
-    android:maxResizeWidth="600dp"
-    android:maxResizeHeight="400dp"
-    android:updatePeriodMillis="1800000"
-    android:description="@string/prayer_grid_widget_name"
-    android:previewLayout="@layout/widget_preview_prayer_grid"
+    android:description="@string/prayer_grid_widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
+    android:label="@string/prayer_grid_widget_name"
+    android:maxResizeHeight="400dp"
+    android:maxResizeWidth="600dp"
+    android:minHeight="110dp"
+    android:minResizeHeight="110dp"
+    android:minResizeWidth="250dp"
+    android:minWidth="250dp"
+    android:previewLayout="@layout/widget_preview_prayer_grid"
     android:resizeMode="horizontal|vertical"
-    android:widgetCategory="home_screen">
-</appwidget-provider>
+    android:targetCellHeight="2"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

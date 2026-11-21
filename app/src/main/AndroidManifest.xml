@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!--
+        USE_EXACT_ALARM: Grants exact alarm scheduling unconditionally on API 33+.
+        Declared alongside SCHEDULE_EXACT_ALARM for compatibility across API levels.
+        setAlarmClock does NOT require either of these permissions — it is always available.
+        These permissions are only needed for setExactAndAllowWhileIdle used by backup alarms.
+    -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -37,19 +43,40 @@
             </intent-filter>
         </receiver>
 
+        <!--
+            directBootAware="true": Required so LOCKED_BOOT_COMPLETED is delivered
+            before the user's first unlock. Without this, the receiver only gets
+            BOOT_COMPLETED (after unlock), missing the pre-unlock Fajr window.
+        -->
         <receiver
             android:name=".worker.BootReceiver"
-            android:exported="true">
+            android:exported="true"
+            android:directBootAware="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
 
+        <!--
+            directBootAware="true": Same rationale — SchedulerWorker handles
+            LOCKED_BOOT_COMPLETED for notification rescheduling.
+            Also handles TIME_SET / TIMEZONE_CHANGED so alarms are updated
+            if the user changes their clock or travels across timezones, and
+            MY_PACKAGE_REPLACED because Android cancels every alarm an app owns
+            when the app is updated.
+        -->
         <receiver
             android:name=".worker.SchedulerWorker"
-            android:exported="false">
+            android:exported="false"
+            android:directBootAware="true">
             <intent-filter>
                 <action android:name="me.thanish.prayers.RESCHEDULE" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
 
@@ -94,9 +121,10 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="me.thanish.prayers.UPDATE_PRAYER_GRID_WIDGET" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
             </intent-filter>
         </receiver>
 
@@ -124,8 +152,6 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_clock" />
         </receiver>
-
-
 
         <activity
             android:name=".MainActivity"

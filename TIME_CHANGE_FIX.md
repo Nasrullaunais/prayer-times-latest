@@ -1,3 +1,5 @@
+> **Outdated.** This describes an older Prayer Grid design. See [PRAYER_GRID_WIDGET.md](PRAYER_GRID_WIDGET.md).
+
 # Time Change Fix & Real-Time Countdown for PrayerGrid Widget
 
 ## Problems Solved

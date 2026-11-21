@@ -5,4 +5,10 @@
     <color name="widget_clock_hour_bg_tint">#1A1A22</color>
     <color name="widget_clock_minute_bg_tint">#2C2C36</color>
     <color name="widget_countdown_text">#CCCCCC</color>
+    <color name="prayer_grid_surface">#FF1C1B1F</color>
+    <color name="prayer_grid_surface_variant">#FF49454F</color>
+    <color name="prayer_grid_on_surface">#FFE6E1E5</color>
+    <color name="prayer_grid_on_surface_variant">#FFCAC4D0</color>
+    <color name="prayer_grid_primary">#FFD0BCFF</color>
+    <color name="prayer_grid_on_primary">#FF381E72</color>
 </resources>

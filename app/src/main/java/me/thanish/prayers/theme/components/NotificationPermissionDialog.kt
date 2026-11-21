@@ -38,6 +38,7 @@ import me.thanish.prayers.device.RequestPermission
 import me.thanish.prayers.device.isPermissionGranted
 import me.thanish.prayers.domain.FirstLaunch
 import me.thanish.prayers.domain.NotificationOffset
+import me.thanish.prayers.worker.scheduleAlarmsNow
 
 @Composable
 fun NotificationPermissionDialog(
@@ -54,12 +55,15 @@ fun NotificationPermissionDialog(
             // On older Android versions, just enable notifications by default
             NotificationOffset.set(context, true)
             FirstLaunch.markAsLaunched(context)
+            // Initialise channel + schedule alarms now that the user preference is on.
+            scheduleAlarmsNow(context)
             onDismiss()
             showDialog = false
         } else if (isPermissionGranted(context, Manifest.permission.POST_NOTIFICATIONS)) {
             // Permission already granted, enable notifications
             NotificationOffset.set(context, true)
             FirstLaunch.markAsLaunched(context)
+            scheduleAlarmsNow(context)
             onDismiss()
             showDialog = false
         }
@@ -158,10 +162,16 @@ fun NotificationPermissionDialog(
                 // Permission granted, enable notifications with default settings
                 NotificationOffset.set(context, true)
                 FirstLaunch.markAsLaunched(context)
+                // Critical: now that POST_NOTIFICATIONS is actually granted, create
+                // the channel and arm the alarm schedule. MainActivity's auto-init
+                // runs before this dialog can show, so without this call alarms
+                // would never be scheduled on a user's first install.
+                scheduleAlarmsNow(context)
                 onDismiss()
             },
             handleFailure = {
-                // Permission denied, just mark as launched
+                // Permission denied, just mark as launched. The user can enable
+                // notifications later from settings, which already re-schedules.
                 FirstLaunch.markAsLaunched(context)
                 onDismiss()
             }

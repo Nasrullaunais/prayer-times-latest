@@ -1,9 +1,12 @@
 package me.thanish.prayers.routes.settings
 
 import android.Manifest.permission.POST_NOTIFICATIONS
-import android.Manifest.permission.SCHEDULE_EXACT_ALARM
-import android.Manifest.permission.USE_EXACT_ALARM
+import android.app.AlarmManager
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
+import androidx.core.app.AlarmManagerCompat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -24,6 +27,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,11 +47,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import me.thanish.prayers.R
-import me.thanish.prayers.device.DEBUG_ENABLED
 import me.thanish.prayers.device.RequestPermission
 import me.thanish.prayers.domain.GlobalPrayerOffset
 import me.thanish.prayers.domain.HijriCalendarOffset
@@ -60,6 +65,7 @@ import me.thanish.prayers.domain.PrayerTimeType
 import me.thanish.prayers.routes.RouteSpec
 import me.thanish.prayers.routes.RouteType
 import me.thanish.prayers.routes.settings.components.AdvancedNotificationSettings
+import me.thanish.prayers.routes.settings.components.AutostartSettings
 import me.thanish.prayers.routes.settings.components.BatteryOptimizationSettings
 import me.thanish.prayers.routes.settings.components.FeedbackIconButtons
 import me.thanish.prayers.routes.settings.components.GlobalPrayerOffsetSlider
@@ -74,7 +80,7 @@ import me.thanish.prayers.routes.settings.components.TestNotificationButton
 import me.thanish.prayers.theme.PrayersTheme
 import me.thanish.prayers.worker.NotificationWorker
 import me.thanish.prayers.worker.SchedulerWorker
-import me.thanish.prayers.widget.prayergrid.PrayerGridWidgetAlarmReceiver
+import me.thanish.prayers.worker.scheduleAlarmsNow
 
 /**
  * Describes the route to use with navigation.
@@ -103,10 +109,10 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
         city = selectedCity
         PrayerTimeCity.set(context, selectedCity)
 
-        // Force widget reschedule for new city so alarms reflect new times
+        // Force widget reschedule for new city so all widget types reflect new times
         coroutineScope.launch(Dispatchers.IO) {
             try {
-                PrayerGridWidgetAlarmReceiver.forceReschedule(context)
+                me.thanish.prayers.widget.WidgetAlarmScheduler.rescheduleAll(context)
             } catch (_: Exception) {
                 // best-effort; ignore failures
             }
@@ -114,7 +120,7 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
 
         if (NotificationOffset.isEnabled(context)) {
             coroutineScope.launch(Dispatchers.IO) {
-                SchedulerWorker.schedule(nav.context, method, city)
+                SchedulerWorker.schedule(nav.context, method, selectedCity)
             }
         }
     }
@@ -123,16 +129,20 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
         method = selectedMethod
         PrayerTimeMethod.set(context, selectedMethod)
 
-        // When switching to old_method, force city to Colombo
-        if (selectedMethod == PrayerTimeMethod.old_method && city != PrayerTimeCity.colombo) {
-            city = PrayerTimeCity.colombo
-            PrayerTimeCity.set(context, PrayerTimeCity.colombo)
+        val effectiveCity = if (selectedMethod == PrayerTimeMethod.old_method) {
+            PrayerTimeCity.colombo
+        } else {
+            city
+        }
+        if (effectiveCity != city) {
+            city = effectiveCity
+            PrayerTimeCity.set(context, effectiveCity)
         }
 
         // Force widget reschedule for new method so alarms reflect new times
         coroutineScope.launch(Dispatchers.IO) {
             try {
-                PrayerGridWidgetAlarmReceiver.forceReschedule(context)
+                me.thanish.prayers.widget.WidgetAlarmScheduler.rescheduleAll(context)
             } catch (_: Exception) {
                 // best-effort; ignore failures
             }
@@ -140,7 +150,7 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
 
         if (NotificationOffset.isEnabled(context)) {
             coroutineScope.launch(Dispatchers.IO) {
-                SchedulerWorker.schedule(nav.context, method, city)
+                SchedulerWorker.schedule(nav.context, selectedMethod, effectiveCity)
             }
         }
     }
@@ -152,7 +162,16 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
             coroutineScope.launch(Dispatchers.IO) {
                 SchedulerWorker.schedule(nav.context, method, city)
             }
+        } else {
+            // Notifications just got disabled — cancel any armed prayer alarms and take
+            // down anything already showing. SchedulerWorker.schedule skips this work when
+            // notifications are off, so we have to do it explicitly here.
+            coroutineScope.launch(Dispatchers.IO) {
+                me.thanish.prayers.worker.NotificationWorker.cancelAll(nav.context)
+                me.thanish.prayers.worker.NotificationWorker.clearActiveNotifications(nav.context)
+            }
         }
+        Unit
     }
 
     val onGlobalOffsetChange = { selectedOffset: GlobalPrayerOffset ->
@@ -170,7 +189,7 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
         HijriCalendarOffset.set(context, selectedOffset)
         coroutineScope.launch(Dispatchers.IO) {
             try {
-                PrayerGridWidgetAlarmReceiver.forceReschedule(context)
+                me.thanish.prayers.widget.WidgetAlarmScheduler.rescheduleAll(context)
             } catch (_: Exception) {}
         }
         Unit
@@ -179,6 +198,11 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
     val onPrayerOffsetChange = { prayerType: PrayerTimeType, newOffset: Int ->
         prayerOffsets = prayerOffsets.withOffset(prayerType, newOffset)
         PrayerNotificationOffsets.setForPrayer(context, prayerType, newOffset)
+        if (NotificationOffset.isEnabled(context)) {
+            coroutineScope.launch(Dispatchers.IO) {
+                SchedulerWorker.schedule(nav.context, method, city)
+            }
+        }
     }
 
     val onNotificationSoundChange = { selectedSound: NotificationSound ->
@@ -196,22 +220,36 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
         NotificationWorker.scheduleTestNotification(context, delay)
     }
 
-    if (NotificationOffset.isEnabled(context)) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            RequestPermission(
-                requestedPermissions = arrayOf(POST_NOTIFICATIONS, USE_EXACT_ALARM),
-                handleSuccess = { },
-                handleFailure = { }
-            )
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            RequestPermission(
-                requestedPermissions = arrayOf(SCHEDULE_EXACT_ALARM),
-                handleSuccess = { },
-                handleFailure = { }
-            )
-        } else {
-            // No permissions needed for notifications and alarms on older versions
+    val alarmManager = remember { context.getSystemService(AlarmManager::class.java) }
+    var canScheduleExactAlarms by remember {
+        mutableStateOf(
+            alarmManager != null && AlarmManagerCompat.canScheduleExactAlarms(alarmManager)
+        )
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        val exactAlarmsAvailable = alarmManager != null &&
+            AlarmManagerCompat.canScheduleExactAlarms(alarmManager)
+        val becameAvailable = !canScheduleExactAlarms && exactAlarmsAvailable
+        canScheduleExactAlarms = exactAlarmsAvailable
+        if (becameAvailable && NotificationOffset.isEnabled(context)) {
+            coroutineScope.launch(Dispatchers.IO) {
+                SchedulerWorker.initialize(context)
+                me.thanish.prayers.widget.WidgetAlarmScheduler.rescheduleAll(context)
+            }
         }
+    }
+
+    if (NotificationOffset.isEnabled(context) &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    ) {
+        RequestPermission(
+            requestedPermissions = arrayOf(POST_NOTIFICATIONS),
+            // The permission is what was blocking us — create the channel and arm the
+            // alarms now. Without this, granting from Settings changed nothing until the
+            // next cold start.
+            handleSuccess = { scheduleAlarmsNow(context) },
+            handleFailure = { }
+        )
     }
 
     SettingsRouteView(
@@ -230,6 +268,16 @@ fun SettingsRoute(nav: NavController, modifier: Modifier = Modifier) {
         notificationSound,
         onNotificationSoundChange,
         onTestNotification,
+        canScheduleExactAlarms,
+        {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                context.startActivity(
+                    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                        data = Uri.parse("package:${context.packageName}")
+                    }
+                )
+            }
+        },
         modifier
     )
 }
@@ -251,6 +299,8 @@ fun SettingsRouteView(
     notificationSound: NotificationSound,
     onNotificationSoundChange: (NotificationSound) -> Unit,
     onTestNotification: (Long) -> Unit,
+    canScheduleExactAlarms: Boolean,
+    onOpenExactAlarmSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showAdvancedHijriSettings by remember(hijriOffset.offset) {
@@ -279,6 +329,7 @@ fun SettingsRouteView(
             descriptionText = stringResource(R.string.route_settings_section_notifications_details),
         ) {
             SelectOffsetToggle(offset, onOffsetChange)
+            AutostartSettings()
 
             AnimatedVisibility(
                 visible = offset.isEnabled(),
@@ -291,6 +342,14 @@ fun SettingsRouteView(
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                     )
                     SelectNotificationSoundButton(notificationSound, onNotificationSoundChange)
+                    if (!canScheduleExactAlarms) {
+                        Button(
+                            onClick = onOpenExactAlarmSettings,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Enable exact alarm access")
+                        }
+                    }
                     GlobalPrayerOffsetSlider(globalOffset, onGlobalOffsetChange)
                     AdvancedNotificationSettings(
                         enabled = offset.isEnabled(),
@@ -369,10 +428,10 @@ fun SettingsRouteView(
             descriptionText = stringResource(R.string.route_settings_section_development_details),
         ) {
             FeedbackIconButtons()
-            if (DEBUG_ENABLED) {
-                Spacer(Modifier.height(32.dp))
-                TestNotificationButton(onTestNotification)
-            }
+            // Always available: this is the only way a user (or we) can confirm that
+            // notifications actually fire on their device.
+            Spacer(Modifier.height(32.dp))
+            TestNotificationButton(onTestNotification)
         }
     }
 }
@@ -414,6 +473,8 @@ fun SettingsRoutePreview() {
                 notificationSound,
                 onNotificationSoundChange,
                 onTestNotification,
+                true,
+                {},
                 modifier = Modifier.padding(innerPadding)
             )
         }

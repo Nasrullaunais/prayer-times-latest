@@ -1,3 +1,5 @@
+> **Outdated.** This describes an older Prayer Grid design. See [PRAYER_GRID_WIDGET.md](PRAYER_GRID_WIDGET.md).
+
 # Root Cause Analysis: Prayer Grid Widget Countdown Not Updating
 
 ## Problem Statement

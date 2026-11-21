@@ -1,3 +1,5 @@
+OUTDATED: this describes an older Prayer Grid design. See PRAYER_GRID_WIDGET.md.
+
 ╔════════════════════════════════════════════════════════════════════════╗
 ║                  PRAYER WIDGET STATE TRANSITIONS                        ║
 ╚════════════════════════════════════════════════════════════════════════╝

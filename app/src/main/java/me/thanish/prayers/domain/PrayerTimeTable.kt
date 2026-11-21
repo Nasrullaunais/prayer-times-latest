@@ -43,13 +43,13 @@ data class PrayerTimeTable(
          * Set to 8:30 PM (20:30) — after this time, prayer display switches to next day
          * so users see upcoming times for the evening/morning ahead.
          */
-        private val PRAYER_SWITCH_TIME = LocalTime.of(20, 30)
+        val PRAYER_SWITCH_TIME: LocalTime = LocalTime.of(20, 30)
 
         /**
          * HIJRI_SWITCH_TIME is the time after which the hijri date advances to the next day.
          * Set to 6:30 PM (18:30) — approximating sunset, when the Islamic day begins.
          */
-        private val HIJRI_SWITCH_TIME = LocalTime.of(18, 30)
+        val HIJRI_SWITCH_TIME: LocalTime = LocalTime.of(18, 30)
 
         /**
          * getDisplayDate returns the date to use for prayer time lookup.

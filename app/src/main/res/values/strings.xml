@@ -106,10 +106,18 @@
     <string name="notification_expanded_title">Iqamah countdown</string>
     <string name="prayer_grid_widget_name">Prayer Grid</string>
     <string name="prayer_grid_widget_description">Compact grid showing all prayers with the next one highlighted and a live countdown.</string>
+    <string name="prayer_grid_next">Next: %s</string>
+    <string name="prayer_grid_unavailable">Prayer times unavailable</string>
+    <string name="prayer_grid_tap_to_open">Tap to open the app</string>
     <string name="clock_widget_name">Clock</string>
     <string name="clock_widget_description">Live clock with the next prayer time.</string>
     <string name="route_settings_battery_title">Battery Optimisation</string>
     <string name="route_settings_battery_exempt">App is exempt from battery restrictions. Notifications will work reliably.</string>
     <string name="route_settings_battery_not_exempt">Battery restrictions may delay or silence prayer notifications. Disable to ensure timely reminders on every prayer.</string>
     <string name="route_settings_battery_disable">Disable Battery Optimisation</string>
+    <string name="route_settings_autostart_title">Autostart</string>
+    <string name="route_settings_autostart_on">Autostart is on. Prayer reminders and widgets will update on time.</string>
+    <string name="route_settings_autostart_off">Autostart is off. Your phone stops prayer reminders and widget updates once the app is closed. Turn on Autostart for Prayers.</string>
+    <string name="route_settings_autostart_unknown">Make sure Autostart is on for Prayers. Without it, your phone stops prayer reminders and widget updates once the app is closed.</string>
+    <string name="route_settings_autostart_open">Open Autostart settings</string>
 </resources>

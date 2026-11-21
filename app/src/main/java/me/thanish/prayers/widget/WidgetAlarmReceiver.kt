@@ -4,16 +4,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.updateAll
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import me.thanish.prayers.widget.allprayers.AllPrayersWidget
 import me.thanish.prayers.widget.clock.ClockWidget
 import me.thanish.prayers.widget.nextprayer.Widget
-import me.thanish.prayers.widget.prayergrid.PrayerGridWidget
 import me.thanish.prayers.worker.goAsync
 
 /**
@@ -22,6 +17,10 @@ import me.thanish.prayers.worker.goAsync
  * and triggers an immediate update of every widget type. Uses goAsync
  * to keep the process alive long enough for all Glance updates to
  * complete, even on aggressive OEMs.
+ *
+ * For the next-prayer / all-prayers / clock widgets, the per-widget
+ * store is a continuous Flow (`while(true) { emit(...); delay(...) }`)
+ * so plain `widget.update(context, id)` is enough to force a recompose.
  */
 class WidgetAlarmReceiver : BroadcastReceiver() {
 
@@ -31,27 +30,38 @@ class WidgetAlarmReceiver : BroadcastReceiver() {
         val appCtx = context.applicationContext
         goAsync {
             val manager = GlanceAppWidgetManager(appCtx)
-            // Update every widget type that might be on the home screen
-            listOf(
+
+            // Next-prayer, all-prayers, clock: continuous-flow stores, plain update.
+            val flowBasedWidgets: List<Class<out GlanceAppWidget>> = listOf(
                 Widget::class.java,
                 AllPrayersWidget::class.java,
                 ClockWidget::class.java,
-                PrayerGridWidget::class.java
-            ).forEach { widgetClass ->
+            )
+            for (widgetClass in flowBasedWidgets) {
                 try {
                     val glanceIds = manager.getGlanceIds(widgetClass)
-                    glanceIds.forEach { id ->
-                        when (widgetClass) {
-                            Widget::class.java -> Widget().update(appCtx, id)
-                            AllPrayersWidget::class.java -> AllPrayersWidget().update(appCtx, id)
-                            ClockWidget::class.java -> ClockWidget().update(appCtx, id)
-                            PrayerGridWidget::class.java -> PrayerGridWidget().update(appCtx, id)
-                            else -> {}
+                    if (glanceIds.isEmpty()) continue
+                    val widget = widgetClass.getDeclaredConstructor().newInstance()
+                    for (id in glanceIds) {
+                        try {
+                            widget.update(appCtx, id)
+                        } catch (t: Throwable) {
+                            Log.e(TAG, "Failed to refresh ${widgetClass.simpleName} id=$id", t)
                         }
                     }
                 } catch (t: Throwable) {
                     Log.e(TAG, "Failed to refresh widget $widgetClass", t)
                 }
+            }
+
+            // Self-reschedule the shared one-shot alarms after each boundary so
+            // their two-day window stays topped up.
+            try {
+                WidgetAlarmScheduler.schedule(appCtx, WidgetAlarmScheduler.RC_NEXT_PRAYER_BASE)
+                WidgetAlarmScheduler.schedule(appCtx, WidgetAlarmScheduler.RC_ALL_PRAYERS_BASE)
+                WidgetAlarmScheduler.schedule(appCtx, WidgetAlarmScheduler.RC_CLOCK_BASE)
+            } catch (t: Throwable) {
+                Log.e(TAG, "Failed to rearm widget boundary alarms", t)
             }
         }
     }

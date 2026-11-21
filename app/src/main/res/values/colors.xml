@@ -8,4 +8,11 @@
     <color name="prayer_warning_yellow">#FFFFA000</color>
     <color name="prayer_active_green">#FF2E7D32</color>
     <color name="prayer_iqamah_red">#FFB00020</color>
+    <!-- Same colors Glance uses, so the Prayer Grid picker preview matches the real widget. -->
+    <color name="prayer_grid_surface">#FFFFFBFE</color>
+    <color name="prayer_grid_surface_variant">#FFE7E0EC</color>
+    <color name="prayer_grid_on_surface">#FF1C1B1F</color>
+    <color name="prayer_grid_on_surface_variant">#FF49454F</color>
+    <color name="prayer_grid_primary">#FF6750A4</color>
+    <color name="prayer_grid_on_primary">#FFFFFFFF</color>
 </resources>

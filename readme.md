@@ -59,6 +59,7 @@ The APK will be in `app/build/outputs/apk/release/`
 - [Release Notes](RELEASE_v4.2.0.md) - What's new in this version
 - [Material 3 Design](MATERIAL3_EXPRESSIVE_DESIGN.md) - Design system documentation
 - [Widget & Notifications](WIDGET_NOTIFICATION_UPDATES.md) - Widget and notification details
+- [Prayer Grid Widget](PRAYER_GRID_WIDGET.md) - How the widget stays on time, and rules not to break
 - [Play Protect Warning](PLAY_PROTECT_WARNING_SOLUTIONS.md) - How to handle security warnings
 
 ## 🔐 Privacy

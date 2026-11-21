@@ -1,227 +1,213 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Static preview layout for the Prayer Grid widget.
-  Used as android:previewLayout on API 31+ (xml-v31/widget_prayer_grid.xml).
-  Must use only RemoteViews-compatible view types (LinearLayout, TextView, View, etc.)
-  – NO ConstraintLayout, NO Compose/Glance.
--->
+<!-- Picker preview for the Prayer Grid widget. Widgets may only use certain views, so no plain View or Space. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/prayer_grid_preview_background"
     android:orientation="vertical"
-    android:background="#FFFBFE"
-    android:paddingLeft="12dp"
-    android:paddingRight="12dp"
-    android:paddingTop="10dp"
-    android:paddingBottom="10dp">
+    android:padding="12dp"
+    tools:ignore="HardcodedText">
 
-    <!-- ── Top row: gregorian date + hijri date ── -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingLeft="4dp"
-        android:paddingRight="4dp">
+        android:paddingHorizontal="4dp">
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Wed, Feb 26"
-            android:textSize="12sp"
-            android:textColor="#49454F" />
-
-        <!-- spacer -->
-        <View
             android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="Tue, Nov 17"
+            android:textColor="@color/prayer_grid_on_surface"
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Sha&#8217;ban 28"
-            android:textSize="12sp"
-            android:textColor="#79747E" />
+            android:maxLines="1"
+            android:text="Jumada II 6"
+            android:textColor="@color/prayer_grid_on_surface_variant"
+            android:textSize="14sp" />
     </LinearLayout>
 
-    <!-- ── Prayer grid (5 columns) ── -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginVertical="8dp"
         android:layout_weight="1"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="4dp"
+        android:background="@drawable/prayer_grid_preview_panel"
         android:orientation="horizontal"
-        android:background="#E7E0EC"
-        android:paddingLeft="4dp"
-        android:paddingRight="4dp"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp"
-        android:gravity="center_vertical">
+        android:paddingHorizontal="4dp"
+        android:paddingVertical="6dp">
 
-        <!-- Fajr -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:orientation="vertical">
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:text="Fajr"
-                android:textSize="9sp"
-                android:textColor="#49454F" />
+                android:maxLines="1"
+                android:text="@string/prayers_type_fajr"
+                android:textColor="@color/prayer_grid_on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="3dp"
-                android:text="5:22"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:textColor="#49454F" />
+                android:layout_marginTop="4dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/prayer_grid_on_surface_variant"
+                android:text="4:41"
+                android:textSize="15sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Dhuhr – highlighted as next prayer -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:orientation="vertical">
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:text="Dhuhr"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:textColor="#49454F" />
+                android:maxLines="1"
+                android:text="@string/prayers_type_dhohr"
+                android:textColor="@color/prayer_grid_on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="3dp"
-                android:text="12:17"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:background="#6750A4"
-                android:paddingLeft="6dp"
-                android:paddingRight="6dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp" />
+                android:layout_marginTop="4dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/prayer_grid_on_surface_variant"
+                android:text="11:57"
+                android:textSize="15sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Asr -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:orientation="vertical">
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:text="Asr"
-                android:textSize="9sp"
-                android:textColor="#49454F" />
+                android:maxLines="1"
+                android:text="@string/prayers_type_asr"
+                android:textColor="@color/prayer_grid_on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="3dp"
-                android:text="3:40"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:textColor="#49454F" />
+                android:layout_marginTop="4dp"
+                android:background="@drawable/prayer_grid_preview_pill"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/prayer_grid_on_primary"
+                android:text="3:19"
+                android:textSize="15sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Maghrib -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:orientation="vertical">
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:text="Maghrib"
-                android:textSize="9sp"
-                android:textColor="#49454F" />
+                android:maxLines="1"
+                android:text="@string/prayers_type_maghrib"
+                android:textColor="@color/prayer_grid_on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="3dp"
-                android:text="6:14"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:textColor="#49454F" />
+                android:layout_marginTop="4dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/prayer_grid_on_surface_variant"
+                android:text="5:51"
+                android:textSize="15sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Isha -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:orientation="vertical">
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:text="Isha"
-                android:textSize="9sp"
-                android:textColor="#49454F" />
+                android:maxLines="1"
+                android:text="@string/prayers_type_isha"
+                android:textColor="@color/prayer_grid_on_surface_variant"
+                android:textSize="13sp"
+                android:textStyle="normal" />
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="3dp"
-                android:text="7:32"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:textColor="#49454F" />
+                android:layout_marginTop="4dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/prayer_grid_on_surface_variant"
+                android:text="7:03"
+                android:textSize="15sp"
+                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- ── Bottom bar: method | city + next prayer ── -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/prayer_grid_preview_panel"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:background="#E7E0EC"
-        android:paddingLeft="12dp"
-        android:paddingRight="12dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp">
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="10dp">
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="ACJU | Colombo"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:textColor="#49454F" />
-
-        <View
             android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="ACJU | Colombo"
+            android:textColor="@color/prayer_grid_on_surface_variant"
+            android:textSize="12sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Next: Dhuhr"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:textColor="#49454F" />
+            android:maxLines="1"
+            android:text="Next: Asr"
+            android:textColor="@color/prayer_grid_on_surface_variant"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </LinearLayout>
-
 </LinearLayout>
